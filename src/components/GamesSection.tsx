@@ -160,7 +160,21 @@ const DODGE_WIDTH = 640;
 const DODGE_HEIGHT = 320;
 const GROUND_Y = 274;
 const SHEPHERD_HALF_W = 22;
+const EDGE_DANGER_X = 38;
 const MAX_DODGE_LIVES = 5;
+
+function pickNonCentralSpawnX(excludeSide?: 'left' | 'right'): number {
+  const side = excludeSide
+    ? excludeSide === 'left'
+      ? 'right'
+      : 'left'
+    : Math.random() < 0.5
+      ? 'left'
+      : 'right';
+  return side === 'left'
+    ? Math.round(115 + Math.random() * 95)
+    : Math.round(430 + Math.random() * 95);
+}
 
 interface DodgeState {
   shepherdX: number;
@@ -173,6 +187,8 @@ interface DodgeState {
   axeSpin: number;
   wavePhase: number;
   headlessTimer: number;
+  edgeOutTimer: number;
+  edgeOutSide: -1 | 0 | 1;
   invulnTimer: number;
   headPopX: number;
   headPopY: number;
@@ -187,19 +203,29 @@ interface DodgeState {
 }
 
 function createInitialDodgeState(): DodgeState {
+  const shepherdX = pickNonCentralSpawnX();
+  const shepherdOnLeft = shepherdX < DODGE_WIDTH / 2;
+  const axeX = shepherdOnLeft
+    ? Math.round(500 + Math.random() * 45)
+    : Math.round(95 + Math.random() * 45);
+  const axeVxMag = 225 + Math.round(Math.random() * 35);
+  const axeVyMag = 155 + Math.round(Math.random() * 25);
+
   return {
-    shepherdX: DODGE_WIDTH / 2,
-    shepherdFacing: 1,
-    axeX: 90,
-    axeY: 64,
-    axeVx: 185,
-    axeVy: 130,
+    shepherdX,
+    shepherdFacing: shepherdOnLeft ? 1 : -1,
+    axeX,
+    axeY: 62 + Math.round(Math.random() * 24),
+    axeVx: shepherdOnLeft ? -axeVxMag : axeVxMag,
+    axeVy: axeVyMag,
     axeAngle: 0,
-    axeSpin: 260,
-    wavePhase: 0,
+    axeSpin: 320,
+    wavePhase: Math.random() * Math.PI * 2,
     headlessTimer: 0,
-    invulnTimer: 0.6,
-    headPopX: DODGE_WIDTH / 2,
+    edgeOutTimer: 0,
+    edgeOutSide: 0,
+    invulnTimer: 1.0,
+    headPopX: shepherdX,
     headPopY: GROUND_Y - 56,
     headPopVx: 95,
     headPopVy: -220,
@@ -217,6 +243,7 @@ interface GameControlProps {
   onRunningChange: (running: boolean) => void;
   isPaused: boolean;
   showIntermediateScore: boolean;
+  onPauseToIntermediateScore: () => void;
   onResume: () => void;
 }
 
@@ -224,37 +251,58 @@ const IntermediateScoreCard: React.FC<{
   score: number;
   detail?: string;
   onResume: () => void;
-}> = ({ score, detail, onResume }) => (
-  <div
-    role="status"
-    className="rounded-xl bg-[#EFF6FF] dark:bg-[#1B2438] border border-[#1D4ED8]/45 dark:border-[#60A5FA]/55 p-4 flex flex-wrap items-center justify-center sm:justify-between gap-3"
-  >
-    <div className="text-center sm:text-left space-y-0.5">
-      <p className="font-mono-num text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F6F1E7]">
-        Punctaj intermediar:{' '}
-        <span className="text-[#1D4ED8] dark:text-[#93C5FD]">{score} p</span>
-      </p>
-      {detail && (
-        <p className="font-mono-num text-xs sm:text-sm text-[#44403C] dark:text-[#D8DEE8]">
-          {detail}
-        </p>
-      )}
-    </div>
-    <button
-      type="button"
-      onClick={onResume}
-      className="px-5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+  onNewRound: () => void;
+}> = ({ score, detail, onResume, onNewRound }) => {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    cardRef.current?.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+  }, []);
+
+  return (
+    <div
+      ref={cardRef}
+      role="status"
+      className="scroll-mt-20 rounded-xl bg-[#EFF6FF] dark:bg-[#1B2438] border border-[#1D4ED8]/45 dark:border-[#60A5FA]/55 p-4 flex flex-wrap items-center justify-center sm:justify-between gap-3"
     >
-      Continui
-    </button>
-  </div>
-);
+      <div className="text-center sm:text-left space-y-0.5">
+        <p className="font-mono-num text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F6F1E7]">
+          Punctaj intermediar:{' '}
+          <span className="text-[#1D4ED8] dark:text-[#93C5FD]">{score} p</span>
+        </p>
+        {detail && (
+          <p className="font-mono-num text-xs sm:text-sm text-[#44403C] dark:text-[#D8DEE8]">
+            {detail}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={onResume}
+          className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+        >
+          Continui
+        </button>
+        <button
+          type="button"
+          onClick={onNewRound}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/15 text-[#1C1917] dark:bg-[#24304A] dark:hover:bg-[#2C3A57] dark:border-white/30 dark:text-[#F6F1E7] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+        >
+          <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+          <span>Altă rundă</span>
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const BaltagDodgeGame: React.FC<GameControlProps> = ({
   soundOn,
   onRunningChange,
   isPaused,
   showIntermediateScore,
+  onPauseToIntermediateScore,
   onResume,
 }) => {
   const [phase, setPhase] = useState<'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY'>('TITLE_MENU');
@@ -277,6 +325,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
 
   const stateRef = useRef<DodgeState>(createInitialDodgeState());
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const finishTimeoutRef = useRef<number | null>(null);
   const isDraggingRef = useRef<boolean>(false);
   const dragPointerIdRef = useRef<number | null>(null);
   const dragOffsetXRef = useRef<number>(0);
@@ -298,7 +347,10 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
   }, [phase, showIntermediateScore, onRunningChange]);
 
   useEffect(() => {
-    return () => onRunningChange(false);
+    return () => {
+      if (finishTimeoutRef.current !== null) window.clearTimeout(finishTimeoutRef.current);
+      onRunningChange(false);
+    };
   }, [onRunningChange]);
 
   const stopDragging = useCallback((pointerId?: number) => {
@@ -315,6 +367,10 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
 
   const finishRound = useCallback(
     (finalScore: number) => {
+      if (finishTimeoutRef.current !== null) {
+        window.clearTimeout(finishTimeoutRef.current);
+        finishTimeoutRef.current = null;
+      }
       stopDragging();
       setPhase('ROUND_SUMMARY');
       setBestScore((prev) => {
@@ -329,7 +385,62 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
     [stopDragging]
   );
 
+  const applyShepherdDrag = useCallback(
+    (rawTargetX: number, pointerId?: number) => {
+      const st = stateRef.current;
+      if (st.headlessTimer > 0 || st.edgeOutTimer > 0 || st.lives <= 0) {
+        stopDragging(pointerId);
+        return;
+      }
+
+      // If dragged to the left or right boundary, the shepherd disappears and loses 1 life
+      if (rawTargetX <= EDGE_DANGER_X || rawTargetX >= DODGE_WIDTH - EDGE_DANGER_X) {
+        stopDragging(pointerId);
+        st.lives -= 1;
+        st.edgeOutSide = rawTargetX <= EDGE_DANGER_X ? -1 : 1;
+        st.edgeOutTimer = 0.95;
+        st.invulnTimer = 2.1;
+        st.shepherdX = rawTargetX <= EDGE_DANGER_X ? EDGE_DANGER_X : DODGE_WIDTH - EDGE_DANGER_X;
+        playTone(soundRef.current, 145, 0.24, 'sawtooth', 0.09);
+
+        setRenderState({ ...st });
+        setHud({
+          score: st.score,
+          lives: Math.max(0, st.lives),
+          elapsed: Math.floor(st.elapsed),
+          dodges: st.dodges,
+        });
+
+        if (st.lives <= 0) {
+          setStatusMessage('Ai trecut de marginea pășunii pentru a cincea oară! Runda s-a încheiat.');
+          if (finishTimeoutRef.current !== null) window.clearTimeout(finishTimeoutRef.current);
+          finishTimeoutRef.current = window.setTimeout(() => {
+            finishRound(stateRef.current.score);
+          }, 850);
+        } else {
+          setStatusMessage(
+            `Margine atinsă! Ciobanul a dispărut și a pierdut 1 viață. Mai ai ${st.lives} ${
+              st.lives === 1 ? 'viață' : 'vieți'
+            } din ${MAX_DODGE_LIVES}.`
+          );
+        }
+        return;
+      }
+
+      const delta = rawTargetX - st.shepherdX;
+      if (delta < -0.5) st.shepherdFacing = -1;
+      else if (delta > 0.5) st.shepherdFacing = 1;
+      st.shepherdX = rawTargetX;
+    },
+    [stopDragging, finishRound]
+  );
+
   const startGame = () => {
+    if (finishTimeoutRef.current !== null) {
+      window.clearTimeout(finishTimeoutRef.current);
+      finishTimeoutRef.current = null;
+    }
+    onResume();
     const fresh = createInitialDodgeState();
     stateRef.current = fresh;
     stopDragging();
@@ -340,7 +451,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
       elapsed: 0,
       dodges: 0,
     });
-    setStatusMessage('Pune cursorul sau degetul pe cioban și glisează stânga-dreapta!');
+    setStatusMessage('Pune cursorul sau degetul pe cioban și ferește-te și de margini!');
     setPhase('PLAYING');
     playTone(soundRef.current, 493.88, 0.12, 'triangle', 0.08);
   };
@@ -388,18 +499,9 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
     const onGlobalPointerMove = (e: PointerEvent) => {
       if (!isDraggingRef.current || phaseRef.current !== 'PLAYING' || isPausedRef.current) return;
       if (dragPointerIdRef.current !== null && e.pointerId !== dragPointerIdRef.current) return;
-      const st = stateRef.current;
-      if (st.headlessTimer > 0) {
-        stopDragging(e.pointerId);
-        return;
-      }
       const pt = mapClientToArena(e.clientX, e.clientY);
       if (!pt) return;
-      const targetX = Math.max(34, Math.min(DODGE_WIDTH - 34, pt.x + dragOffsetXRef.current));
-      const delta = targetX - st.shepherdX;
-      if (delta < -0.5) st.shepherdFacing = -1;
-      else if (delta > 0.5) st.shepherdFacing = 1;
-      st.shepherdX = targetX;
+      applyShepherdDrag(pt.x + dragOffsetXRef.current, e.pointerId);
     };
 
     const onGlobalTouchMove = (e: TouchEvent) => {
@@ -422,7 +524,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
       window.removeEventListener('pointercancel', onGlobalPointerUp);
       window.removeEventListener('blur', onWindowBlur);
     };
-  }, [stopDragging]);
+  }, [stopDragging, applyShepherdDrag]);
 
   // Main animation loop (freezes cleanly when paused, preserving score & elapsed time)
   useEffect(() => {
@@ -440,6 +542,18 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
       st.elapsed += dt;
       if (st.invulnTimer > 0) st.invulnTimer = Math.max(0, st.invulnTimer - dt);
 
+      // Edge disappearance respawn timer
+      if (st.edgeOutTimer > 0) {
+        st.edgeOutTimer = Math.max(0, st.edgeOutTimer - dt);
+        if (st.edgeOutTimer === 0 && st.lives > 0) {
+          const respawnSide = st.edgeOutSide === -1 ? 'left' : 'right';
+          st.shepherdX = pickNonCentralSpawnX(respawnSide);
+          st.shepherdFacing = st.shepherdX < DODGE_WIDTH / 2 ? 1 : -1;
+          st.edgeOutSide = 0;
+          setStatusMessage('Ciobanul a revenit pe pășune. Ferește-te de baltag și de margini!');
+        }
+      }
+
       // Headless stun physics (shepherd moves strictly via active drag on the shepherd figure)
       if (st.headlessTimer > 0) {
         st.headlessTimer = Math.max(0, st.headlessTimer - dt);
@@ -452,12 +566,12 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
         }
       }
 
-      // Gradually ramp baltag speed with time
-      const speedScale = 1 + Math.min(1.15, st.elapsed * 0.025);
-      st.wavePhase += dt * (2.6 + Math.min(1.6, st.elapsed * 0.03));
+      // Gradually ramp baltag speed with time (increased difficulty)
+      const speedScale = 1 + Math.min(1.45, st.elapsed * 0.038);
+      st.wavePhase += dt * (3.1 + Math.min(2.0, st.elapsed * 0.04));
 
       st.axeX += st.axeVx * speedScale * dt;
-      st.axeY += (st.axeVy * speedScale + Math.sin(st.wavePhase) * 95) * dt;
+      st.axeY += (st.axeVy * speedScale + Math.sin(st.wavePhase) * 120) * dt;
       st.axeAngle = (st.axeAngle + st.axeSpin * speedScale * dt) % 360;
 
       // Wall bounces
@@ -483,7 +597,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
         st.axeWasLow = true;
       } else if (st.axeWasLow) {
         st.axeWasLow = false;
-        if (st.headlessTimer <= 0) {
+        if (st.headlessTimer <= 0 && st.edgeOutTimer <= 0) {
           st.dodges += 1;
           st.score += 25;
           playTone(soundRef.current, 660, 0.07, 'sine', 0.05);
@@ -491,7 +605,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
       }
 
       // Survival points (+10 per second)
-      if (st.headlessTimer <= 0 && st.lives > 0) {
+      if (st.headlessTimer <= 0 && st.edgeOutTimer <= 0 && st.lives > 0) {
         st.scoreCarry += 10 * dt;
         if (st.scoreCarry >= 1) {
           const whole = Math.floor(st.scoreCarry);
@@ -504,19 +618,26 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
       const shepherdCenterY = GROUND_Y - 38;
       const dx = Math.abs(st.axeX - st.shepherdX);
       const dy = Math.abs(st.axeY - shepherdCenterY);
-      const hitDetected = dx < SHEPHERD_HALF_W + 13 && dy < 32;
+      const hitDetected = dx < SHEPHERD_HALF_W + 15 && dy < 35;
 
-      if (hitDetected && st.invulnTimer <= 0 && st.headlessTimer <= 0 && st.lives > 0) {
+      if (
+        hitDetected &&
+        st.invulnTimer <= 0 &&
+        st.headlessTimer <= 0 &&
+        st.edgeOutTimer <= 0 &&
+        st.lives > 0
+      ) {
+        stopDragging();
         st.lives -= 1;
         st.headlessTimer = 1.15;
-        st.invulnTimer = 2.3;
+        st.invulnTimer = 2.1;
         st.headPopX = st.shepherdX;
         st.headPopY = GROUND_Y - 62;
         st.headPopVx = st.axeVx >= 0 ? 110 : -110;
         st.headPopVy = -260;
 
         // Bounce baltag up away from shepherd
-        st.axeVy = -Math.abs(st.axeVy) - 60;
+        st.axeVy = -Math.abs(st.axeVy) - 65;
         st.axeY = Math.min(st.axeY, GROUND_Y - 96);
 
         playTone(soundRef.current, 165, 0.24, 'sawtooth', 0.08);
@@ -530,7 +651,8 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
             elapsed: Math.floor(st.elapsed),
             dodges: st.dodges,
           });
-          window.setTimeout(() => {
+          if (finishTimeoutRef.current !== null) window.clearTimeout(finishTimeoutRef.current);
+          finishTimeoutRef.current = window.setTimeout(() => {
             finishRound(stateRef.current.score);
           }, 850);
           return;
@@ -588,7 +710,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
   const handleArenaPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (phaseRef.current !== 'PLAYING' || isPausedRef.current) return;
     const st = stateRef.current;
-    if (st.headlessTimer > 0) return;
+    if (st.headlessTimer > 0 || st.edgeOutTimer > 0 || st.lives <= 0) return;
 
     const pt = clientToArena(e.clientX, e.clientY);
     if (!pt) return;
@@ -613,21 +735,9 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
   const handleArenaPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!isDraggingRef.current || phaseRef.current !== 'PLAYING' || isPausedRef.current) return;
     if (dragPointerIdRef.current !== null && e.pointerId !== dragPointerIdRef.current) return;
-
-    const st = stateRef.current;
-    if (st.headlessTimer > 0) {
-      stopDragging(e.pointerId);
-      return;
-    }
-
     const pt = clientToArena(e.clientX, e.clientY);
     if (!pt) return;
-
-    const targetX = Math.max(34, Math.min(DODGE_WIDTH - 34, pt.x + dragOffsetXRef.current));
-    const delta = targetX - st.shepherdX;
-    if (delta < -0.5) st.shepherdFacing = -1;
-    else if (delta > 0.5) st.shepherdFacing = 1;
-    st.shepherdX = targetX;
+    applyShepherdDrag(pt.x + dragOffsetXRef.current, e.pointerId);
   };
 
   const handleArenaPointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -636,7 +746,8 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
 
   const st = renderState;
   const isHeadless = st.headlessTimer > 0;
-  const isBlinking = st.invulnTimer > 0 && !isHeadless;
+  const isEdgeOut = st.edgeOutTimer > 0;
+  const isBlinking = st.invulnTimer > 0 && !isHeadless && !isEdgeOut;
 
   return (
     <div className="space-y-3">
@@ -648,7 +759,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
           <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#E5E0D5] text-justify">
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
-              Ferește ciobanul din calea baltagului flotant glisând direct cu cursorul sau cu degetul pus pe el; mișcarea se oprește imediat ce ridici mâna. Dacă baltagul îl lovește, ciobanul își pierde capul cu tot cu căciulă și pierde 1 viață din 5!
+              Ferește ciobanul din calea baltagului flotant glisând direct cu cursorul sau cu degetul pus pe el; mișcarea se oprește imediat ce ridici mâna. Dacă baltagul îl lovește ori îl tragi până la limita din stânga sau dreapta, ciobanul dispare și pierde 1 viață din 5!
             </p>
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
@@ -693,6 +804,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
               score={hud.score}
               detail={`Timp: ${hud.elapsed}s · Vieți: ${hud.lives}/${MAX_DODGE_LIVES}`}
               onResume={onResume}
+              onNewRound={startGame}
             />
           )}
 
@@ -724,14 +836,28 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
 
           {/* Interactive SVG Arena — touch-none on both wrapper & SVG for optimal phone dragging */}
           <div className="relative rounded-xl overflow-hidden border border-[#1D4ED8]/35 dark:border-[#60A5FA]/50 bg-gradient-to-b from-[#E7EEF7] via-[#F4EFE3] to-[#C8DEC4] dark:from-[#0C1222] dark:via-[#121A2E] dark:to-[#183324] shadow-inner select-none touch-none">
-            <button
-              type="button"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={() => finishRound(stateRef.current.score)}
-              className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
-            >
-              Oprește runda
-            </button>
+            {!showIntermediateScore && (
+              <div
+                onPointerDown={(e) => e.stopPropagation()}
+                className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 flex items-center gap-2"
+              >
+                <button
+                  type="button"
+                  onClick={onPauseToIntermediateScore}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+                >
+                  Oprește runda
+                </button>
+                <button
+                  type="button"
+                  onClick={startGame}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EFE8DA]/98 hover:bg-[#E5DEC9] border border-[#1C1917]/20 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#24304A]/98 dark:hover:bg-[#2C3A57] dark:border-white/35 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                  <span>Altă rundă</span>
+                </button>
+              </div>
+            )}
             <svg
               ref={svgRef}
               viewBox={`0 0 ${DODGE_WIDTH} ${DODGE_HEIGHT}`}
@@ -769,7 +895,30 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
                 strokeWidth="2"
               />
 
+              {/* Dangerous left/right cliff boundary markers */}
+              <rect x="0" y="0" width={EDGE_DANGER_X} height={DODGE_HEIGHT} className="fill-[#DC2626]/12 dark:fill-[#EF4444]/18" />
+              <rect x={DODGE_WIDTH - EDGE_DANGER_X} y="0" width={EDGE_DANGER_X} height={DODGE_HEIGHT} className="fill-[#DC2626]/12 dark:fill-[#EF4444]/18" />
+              <line
+                x1={EDGE_DANGER_X}
+                y1="0"
+                x2={EDGE_DANGER_X}
+                y2={DODGE_HEIGHT}
+                strokeDasharray="6 6"
+                strokeWidth="2"
+                className="stroke-[#DC2626]/55 dark:stroke-[#F87171]/65"
+              />
+              <line
+                x1={DODGE_WIDTH - EDGE_DANGER_X}
+                y1="0"
+                x2={DODGE_WIDTH - EDGE_DANGER_X}
+                y2={DODGE_HEIGHT}
+                strokeDasharray="6 6"
+                strokeWidth="2"
+                className="stroke-[#DC2626]/55 dark:stroke-[#F87171]/65"
+              />
+
               {/* Shepherd Character — drag directly on shepherd to move left/right */}
+              {!isEdgeOut && (
               <g
                 transform={`translate(${st.shepherdX}, ${GROUND_Y})`}
                 opacity={isBlinking ? 0.6 : 1}
@@ -824,6 +973,7 @@ const BaltagDodgeGame: React.FC<GameControlProps> = ({
                   </g>
                 )}
               </g>
+              )}
 
               {/* Flying detached head + caciula during hit animation */}
               {isHeadless && (
@@ -988,6 +1138,7 @@ const HerdCollectorGame: React.FC<GameControlProps> = ({
   onRunningChange,
   isPaused,
   showIntermediateScore,
+  onPauseToIntermediateScore,
   onResume,
 }) => {
   const [phase, setPhase] = useState<'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY'>('TITLE_MENU');
@@ -1032,6 +1183,7 @@ const HerdCollectorGame: React.FC<GameControlProps> = ({
   );
 
   const startGame = () => {
+    onResume();
     scoreRef.current = 0;
     setScore(0);
     setLives(3);
@@ -1162,8 +1314,8 @@ const HerdCollectorGame: React.FC<GameControlProps> = ({
       </div>
 
       {phase === 'TITLE_MENU' && (
-        <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#172033]/90 border border-[#1C1917]/12 dark:border-white/25 p-6 sm:p-8 text-center space-y-5">
-          <div className="flex justify-center items-center gap-6">
+        <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#172033]/90 border border-[#1C1917]/12 dark:border-white/25 p-4 sm:p-8 text-center space-y-5">
+          <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6">
             <div className="text-center">
               <MeadowEntitySvg kind="white-sheep" />
               <p className="text-xs font-semibold text-[#44403C] dark:text-[#E5E0D5] mt-1">+10 p</p>
@@ -1199,6 +1351,7 @@ const HerdCollectorGame: React.FC<GameControlProps> = ({
               score={score}
               detail={`Timp rămas: ${timeLeft}s · Vieți: ${lives}/3`}
               onResume={onResume}
+              onNewRound={startGame}
             />
           )}
 
@@ -1208,15 +1361,27 @@ const HerdCollectorGame: React.FC<GameControlProps> = ({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => finishRound(scoreRef.current)}
-            className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
-          >
-            Oprește runda
-          </button>
+          {!showIntermediateScore && (
+            <div className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onPauseToIntermediateScore}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+              >
+                Oprește runda
+              </button>
+              <button
+                type="button"
+                onClick={startGame}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EFE8DA]/98 hover:bg-[#E5DEC9] border border-[#1C1917]/20 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#24304A]/98 dark:hover:bg-[#2C3A57] dark:border-white/35 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                <span>Altă rundă</span>
+              </button>
+            </div>
+          )}
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">
             {slots.map((slot, idx) => (
               <button
                 key={idx}
@@ -1229,7 +1394,7 @@ const HerdCollectorGame: React.FC<GameControlProps> = ({
                       ? 'Lup - ferește-te'
                       : 'Oiță pe pășune - apasă'
                 }
-                className={`h-24 sm:h-28 rounded-xl border transition-transform duration-150 active:scale-95 flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+                className={`h-20 sm:h-28 rounded-xl border transition-transform duration-150 active:scale-95 flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                   slot.kind === 'empty'
                     ? 'bg-[#2E5D38]/25 border-[#2E5D38]/30 dark:bg-[#1B3A24]/55 dark:border-[#3A7D4C]/35'
                     : slot.kind === 'wolf'
@@ -1371,6 +1536,7 @@ const BaltagPairsGame: React.FC<GameControlProps> = ({
   onRunningChange,
   isPaused,
   showIntermediateScore,
+  onPauseToIntermediateScore,
   onResume,
 }) => {
   const [deck, setDeck] = useState<MemoryCardItem[]>(() => createShuffledDeck());
@@ -1405,6 +1571,7 @@ const BaltagPairsGame: React.FC<GameControlProps> = ({
   }, [onRunningChange]);
 
   const resetGame = () => {
+    onResume();
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     setDeck(createShuffledDeck());
     setFlippedIndices([]);
@@ -1524,11 +1691,12 @@ const BaltagPairsGame: React.FC<GameControlProps> = ({
         </div>
       </div>
 
-      {showIntermediateScore && isPlaying && (
+      {showIntermediateScore && !allFound && (
         <IntermediateScoreCard
           score={score}
           detail={`Perechi: ${matchedPairs.length}/${MEMORY_PAIRS.length} · Mutări: ${moves}`}
           onResume={onResume}
+          onNewRound={resetGame}
         />
       )}
 
@@ -1545,18 +1713,30 @@ const BaltagPairsGame: React.FC<GameControlProps> = ({
         {pairFeedback.text}
       </div>
 
-      {!allFound && (
-        <button
-          type="button"
-          onClick={resetGame}
-          className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Amestecă</span>
-        </button>
+      {!allFound && !showIntermediateScore && (
+        <div className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 flex items-center gap-2">
+          {isPlaying && (
+            <button
+              type="button"
+              onClick={onPauseToIntermediateScore}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+            >
+              Oprește runda
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={resetGame}
+            title="Amestecă din nou"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EFE8DA]/98 hover:bg-[#E5DEC9] border border-[#1C1917]/20 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#24304A]/98 dark:hover:bg-[#2C3A57] dark:border-white/35 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+          >
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+            <span>Altă rundă</span>
+          </button>
+        </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {deck.map((card, idx) => {
           const isMatched = matchedPairs.includes(card.pairId);
           const isMismatch = mismatchIndices.includes(idx);
@@ -1568,7 +1748,7 @@ const BaltagPairsGame: React.FC<GameControlProps> = ({
               type="button"
               onClick={() => handleCardClick(idx)}
               disabled={isRevealed}
-              className={`min-h-[112px] rounded-xl p-3 border text-center transition-all duration-200 flex flex-col items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+              className={`min-h-[96px] sm:min-h-[112px] rounded-xl p-2.5 sm:p-3 border text-center transition-all duration-200 flex flex-col items-center justify-center gap-1.5 sm:gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                 isMatched
                   ? 'bg-[#DCFCE7]/75 border-[#16A34A]/50 dark:bg-[#132C1E]/85 dark:border-[#34D399]/50'
                   : isMismatch
@@ -1653,6 +1833,7 @@ const SecretWordGame: React.FC<GameControlProps> = ({
   onRunningChange,
   isPaused,
   showIntermediateScore,
+  onPauseToIntermediateScore,
   onResume,
 }) => {
   const [wordIndex, setWordIndex] = useState<number>(0);
@@ -1773,6 +1954,7 @@ const SecretWordGame: React.FC<GameControlProps> = ({
   };
 
   const nextWord = () => {
+    onResume();
     setWordIndex((prev) => (prev + 1) % WORD_PUZZLES.length);
     setRevealedIndices([]);
     setSelectedIndex(null);
@@ -1816,26 +1998,39 @@ const SecretWordGame: React.FC<GameControlProps> = ({
         </div>
       </div>
 
-      {showIntermediateScore && isPlaying && (
+      {showIntermediateScore && !(isWon || isLost) && (
         <IntermediateScoreCard
           score={score}
           detail={`Cuvânt: ${wordIndex + 1}/${WORD_PUZZLES.length} · Stele: ${MAX_WORD_MISTAKES - mistakes}/${MAX_WORD_MISTAKES}`}
           onResume={onResume}
+          onNewRound={nextWord}
         />
       )}
 
-      {!(isWon || isLost) && (
-        <button
-          type="button"
-          onClick={nextWord}
-          className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Alt cuvânt</span>
-        </button>
+      {!(isWon || isLost) && !showIntermediateScore && (
+        <div className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 flex items-center gap-2">
+          {isPlaying && (
+            <button
+              type="button"
+              onClick={onPauseToIntermediateScore}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+            >
+              Oprește runda
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={nextWord}
+            title="Alt cuvânt"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EFE8DA]/98 hover:bg-[#E5DEC9] border border-[#1C1917]/20 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#24304A]/98 dark:hover:bg-[#2C3A57] dark:border-white/35 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+          >
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+            <span>Altă rundă</span>
+          </button>
+        </div>
       )}
 
-      <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#172033]/90 border border-[#1C1917]/12 dark:border-white/25 p-5 sm:p-6 space-y-5">
+      <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#172033]/90 border border-[#1C1917]/12 dark:border-white/25 p-3.5 sm:p-6 space-y-4 sm:space-y-5">
         <div className="flex items-center justify-center gap-2" aria-label={`Stele rămase: ${MAX_WORD_MISTAKES - mistakes}`}>
           {Array.from({ length: MAX_WORD_MISTAKES }).map((_, idx) => {
             const active = idx < MAX_WORD_MISTAKES - mistakes;
@@ -1879,7 +2074,7 @@ const SecretWordGame: React.FC<GameControlProps> = ({
                       ? `Poziția ${idx + 1} selectată`
                       : `Alege poziția ${idx + 1}`
                 }
-                className={`w-10 h-12 sm:w-12 sm:h-14 rounded-lg border-b-2 flex items-center justify-center text-xl sm:text-2xl font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+                className={`w-8 h-10 sm:w-12 sm:h-14 rounded-lg border-b-2 flex items-center justify-center text-lg sm:text-2xl font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                   visible
                     ? isLost && !isRevealed
                       ? 'bg-[#FEE2E2]/80 border-[#DC2626] text-[#991B1B] dark:bg-[#3B171B] dark:border-[#F87171] dark:text-[#FCA5A5]'
@@ -1946,7 +2141,7 @@ const SecretWordGame: React.FC<GameControlProps> = ({
                   type="button"
                   disabled={disabled}
                   onClick={() => handleLetterPick(letter)}
-                  className={`min-w-[40px] h-11 px-2.5 rounded-lg border text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+                  className={`min-w-[34px] sm:min-w-[40px] h-10 sm:h-11 px-2 sm:px-2.5 rounded-lg border text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                     exhausted
                       ? 'bg-[#DCFCE7] border-[#16A34A] text-[#14532D] dark:bg-[#132C1E] dark:border-[#34D399] dark:text-[#A7F3D0]'
                       : partialHit
@@ -2080,7 +2275,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
       {activeGame && (
         <section
           ref={activeGameRef}
-          className="scroll-mt-16 rounded-xl bg-[#FBF8F1]/95 dark:bg-[#1B2336]/95 border border-[#1C1917]/12 dark:border-white/25 p-5 sm:p-7"
+          className="scroll-mt-16 rounded-xl bg-[#FBF8F1]/95 dark:bg-[#1B2336]/95 border border-[#1C1917]/12 dark:border-white/25 p-3.5 sm:p-7"
         >
           {activeGame === 'baltag' && (
             <BaltagDodgeGame
@@ -2088,6 +2283,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               onRunningChange={onGameRunningChange}
               isPaused={isPaused}
               showIntermediateScore={showIntermediateScore}
+              onPauseToIntermediateScore={handleQuitToIntermediateScore}
               onResume={handleResumeGame}
             />
           )}
@@ -2097,6 +2293,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               onRunningChange={onGameRunningChange}
               isPaused={isPaused}
               showIntermediateScore={showIntermediateScore}
+              onPauseToIntermediateScore={handleQuitToIntermediateScore}
               onResume={handleResumeGame}
             />
           )}
@@ -2106,6 +2303,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               onRunningChange={onGameRunningChange}
               isPaused={isPaused}
               showIntermediateScore={showIntermediateScore}
+              onPauseToIntermediateScore={handleQuitToIntermediateScore}
               onResume={handleResumeGame}
             />
           )}
@@ -2115,6 +2313,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               onRunningChange={onGameRunningChange}
               isPaused={isPaused}
               showIntermediateScore={showIntermediateScore}
+              onPauseToIntermediateScore={handleQuitToIntermediateScore}
               onResume={handleResumeGame}
             />
           )}
