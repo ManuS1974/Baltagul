@@ -1,0 +1,151 @@
+export interface DictionaryTerm {
+  term: string;
+  definition: string;
+  targetSection: 'introducere' | 'actiune' | 'personaje' | 'analiza' | 'opinii-critice';
+  targetSubSection?: string;
+  contextSnippet: string;
+}
+
+export const DICTIONARY_TERMS: DictionaryTerm[] = [
+  {
+    term: 'baci',
+    definition: 'Cioban fruntaș, cu multă experiență, care conduce o stână și coordonează ceilalți ciobani.',
+    targetSection: 'personaje',
+    contextSnippet: 'În lumea pastorală a Măgurei, baciul Alexa conduce oile spre iernat la Jijia.',
+  },
+  {
+    term: 'baltag',
+    definition: 'Mic topor cu coadă lungă, folosit în Munții Apuseni și Carpați ca unealtă și armă de apărare.',
+    targetSection: 'introducere',
+    contextSnippet: 'Baltagul devine simbolul inițierii și al dreptății în romanul lui Mihail Sadoveanu.',
+  },
+  {
+    term: 'chimir',
+    definition: 'Curea lată din piele, cusută cu buzunare, purtată la brâu de munteani pentru bani și unelte.',
+    targetSection: 'personaje',
+    contextSnippet: 'Gheorghiță poartă chimirul tatălui său și baltagul blagoslovit la plecarea spre Dorna.',
+  },
+  {
+    term: 'cojoc',
+    definition: 'Haină lungă din blană de oaie, purtată cu lâna pe interior pentru protecție împotriva frigului.',
+    targetSection: 'introducere',
+    contextSnippet: 'Munteanii poartă cojoace grele în drumul lor prin zăpezile Stânișoarei.',
+  },
+  {
+    term: 'hogeag',
+    definition: 'Coș de fum sau vatră largă în gospodăriile tradiționale de munte.',
+    targetSection: 'actiune',
+    contextSnippet: 'Cocoșul porumbac urcă pe scară spre hogeag și cântă prelung semne de plecare.',
+  },
+  {
+    term: 'a iniția',
+    definition: 'A introduce pe cineva într-un domeniu nou de cunoaștere sau într-o etapă superioară a vieții.',
+    targetSection: 'analiza',
+    targetSubSection: 'vitoria-lipan',
+    contextSnippet: 'Gheorghiță parcurge un drum initiatic maturizându-se sub îndrumarea mamei.',
+  },
+  {
+    term: 'a investiga',
+    definition: 'A cerceta cu atenție faptele, indiciile și probele pentru a descoperi adevărul.',
+    targetSection: 'analiza',
+    targetSubSection: 'vitoria-lipan',
+    contextSnippet: 'Vitoria investighează cu abilitate și discreție dispareția soțului ei.',
+  },
+  {
+    term: 'mitologie',
+    definition: 'Ansamblul de mituri, credințe și legende populare specifice unei culturi.',
+    targetSection: 'introducere',
+    contextSnippet: 'Universul romanului valorifică mit mitologia mioritică și credințele arhaice.',
+  },
+  {
+    term: 'motive',
+    definition: 'Idei, teme sau imagini artistice care se repetă în operă și subliniază semnificațiile ei.',
+    targetSection: 'analiza',
+    targetSubSection: 'tema',
+    contextSnippet: 'Motivul labirintului și al căutării sunt centrale în structura narativă.',
+  },
+  {
+    term: 'narativ',
+    definition: 'Caracteristic povestirii sau acțiunii desfășurate de un narator.',
+    targetSection: 'analiza',
+    targetSubSection: 'instanta-narativa',
+    contextSnippet: 'Perspectiva narativă îmbină tonul obiectiv cu focalizarea internă.',
+  },
+  {
+    term: 'neologic',
+    definition: 'Termen nou pătruns în limbă dintr-o altă limbă sau creat prin derivare.',
+    targetSection: 'analiza',
+    targetSubSection: 'limbaj',
+    contextSnippet: 'Stilul sadovenian îmbină arhaismele pitorești cu termeni din lexicul general.',
+  },
+  {
+    term: 'opincă',
+    definition: 'Încălțăminte tradițională din piele de vită sau porc, strânsă pe picior cu ațe sau curele.',
+    targetSection: 'actiune',
+    contextSnippet: 'Vitoria parcurge sute de kilometri încălțată în opinci pe drumurile de munte.',
+  },
+  {
+    term: 'pășune',
+    definition: 'Teren agricol acoperit cu iarbă unde turmele de oi își găsesc hrana în perioada caldă.',
+    targetSection: 'actiune',
+    contextSnippet: 'Turmele coboară de pe pășunile alpine în toamnă, înainte de venirea iernii.',
+  },
+  {
+    term: 'prag',
+    definition: 'Piesa de lemn sau piatră de la intrarea într-o casă sau încăpere.',
+    targetSection: 'actiune',
+    contextSnippet: 'Cocoșul se așază în prag cu secera cozii spre foc și pliscul spre poartă.',
+  },
+  {
+    term: 'răvaș',
+    definition: 'Scrisoare sau bilet trimis prin intermediul unui sol sau al unui negustor.',
+    targetSection: 'actiune',
+    contextSnippet: 'Vitoria trimite răvaș prin poștă și prin negustorul David către Gheorghiță la Cristești.',
+  },
+  {
+    term: 'realism',
+    definition: 'Curent literar orientat spre reflectarea fidelă, veridică a realității sociale.',
+    targetSection: 'analiza',
+    targetSubSection: 'realism-teorie',
+    contextSnippet: 'Romanul se înscrie în realismul mitic prin precizia topografică.',
+  },
+  {
+    term: 'stână',
+    definition: 'Locul de adăpost și gospodărirea turmelor de oi pe munte în timpul verii.',
+    targetSection: 'personaje',
+    contextSnippet: 'Nechifor Lipan își petrece verile la stână și coboară la Dorna pentru achiziția oilor.',
+  },
+  {
+    term: 'sumăn',
+    definition: 'Haină bărbătească lungă din dimie sau postav gros de lână neagră sau albă.',
+    targetSection: 'personaje',
+    contextSnippet: 'Oamenii din munte poartă sumane groase împotriva viscolului din toamnă.',
+  },
+  {
+    term: 'simbolism',
+    definition: 'Folosirea unor semne sau obiecte cu sens dublu pentru a exprima idei profunde.',
+    targetSection: 'analiza',
+    targetSubSection: 'titlul',
+    contextSnippet: 'Simbolismul baltagului trimite la ideea de dreptate și restabilire a ordinii.',
+  },
+  {
+    term: 'tradiționalism',
+    definition: 'Orientare culturală care pune preț pe valorile eterne ale satului și pe datini.',
+    targetSection: 'analiza',
+    targetSubSection: 'incadrare-curent',
+    contextSnippet: 'Dimensiunea tradițională se manifestă prin conservarea obiceiurilor pastorale.',
+  },
+  {
+    term: 'văratec',
+    definition: 'Loc de adăpost sau mănăstire unde munteenii își găsesc liniștea sufletească.',
+    targetSection: 'actiune',
+    contextSnippet: 'Minodora este adăpostită temporar la Mănăstirea Văratic, la mătușa Melania, pe durata căutării (fără intenția de a se călugări).',
+  },
+  {
+    term: 'veridicitate',
+    definition: 'Însușirea a ceea ce pare adevărat și convingător în operă.',
+    targetSection: 'analiza',
+    targetSubSection: 'realism-teorie',
+    contextSnippet: 'Veridicitatea este asigurată prin toponime reale de pe valea Bistriței.',
+  },
+];

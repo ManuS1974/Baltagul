@@ -1,0 +1,6 @@
+{
+  "name": "Baltagul — Mihail Sadoveanu",
+  "description": "Pagină interactivă nocturnă dedicată romanului Baltagul de Mihail Sadoveanu: introducere, acțiune, analiză literară completă, opinii critice și teste-grilă de lectură.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
