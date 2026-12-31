@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUp, Lock, Monitor, Moon, Sun } from 'lucide-react';
+import { ArrowUp, BookOpen, Lock, Monitor, Moon, Sun } from 'lucide-react';
 import { AccessGate, hasStoredSessionAccess } from './components/AccessGate';
 import { CarpathianNightBackdrop, PastoralFlockFooter, SheepSymbol } from './components/NocturnalArt';
 import { OpeningView } from './components/OpeningView';
@@ -7,6 +7,8 @@ import { PageSearchBar, clearPageSearchHighlights } from './components/PageSearc
 import { QuizEngine } from './components/QuizEngine';
 import { GamesSection } from './components/GamesSection';
 import { DictionarySection } from './components/DictionarySection';
+import { DictionaryLinkProvider, getDictionaryTermSlug } from './components/DictionaryText';
+import { DICTIONARY_TERMS } from './data/dictionaryTerms';
 import { EXAM_LOCK_STORAGE_KEY, isExamLockedByAnotherTab } from './utils/examSecurity';
 import {
   ActiuneSection,
@@ -43,16 +45,20 @@ const SECTION_NAV_COL_1: { id: MainSectionId; label: string }[] = [
 const SECTION_NAV_COL_2: { id: MainSectionId; label: string }[] = [
   { id: 'opinii-critice', label: 'Opinii critice' },
   { id: 'teste-grila', label: 'Teste' },
-  { id: 'dictionar', label: 'Dicționar' },
 ];
 
 const VALID_SUB_IDS = new Set<AnalysisSubId>(ANALYSIS_SUB_BUTTONS.map((s) => s.id));
 const VALID_GAME_IDS = new Set<GameSubId>(['baltag', 'turma', 'perechi', 'cuvinte']);
 
+const DICT_SLUG_TO_TERM = new Map<string, string>(
+  DICTIONARY_TERMS.map((item) => [getDictionaryTermSlug(item.term), item.term])
+);
+
 interface RouteState {
   section: MainSectionId;
   subSection: AnalysisSubId | null;
   gameId: GameSubId | null;
+  dictTerm: string | null;
 }
 
 function getInitialTheme(): ThemeMode {
@@ -74,7 +80,7 @@ function parseLocationToRoute(): RouteState {
   const raw = hashTarget || queryTarget;
 
   if (!raw) {
-    return { section: 'home', subSection: null, gameId: null };
+    return { section: 'home', subSection: null, gameId: null, dictTerm: null };
   }
 
   const [mainPart, subPart] = raw.split('/');
@@ -92,17 +98,26 @@ function parseLocationToRoute(): RouteState {
       ? (subPart as GameSubId)
       : null;
 
-  return { section, subSection, gameId };
+  const dictTerm =
+    section === 'dictionar' && subPart && DICT_SLUG_TO_TERM.has(subPart)
+      ? DICT_SLUG_TO_TERM.get(subPart) ?? null
+      : null;
+
+  return { section, subSection, gameId, dictTerm };
 }
 
 function buildHash(
   section: MainSectionId,
   subSection: AnalysisSubId | null,
-  gameId: GameSubId | null
+  gameId: GameSubId | null,
+  dictTerm: string | null = null
 ): string {
   if (section === 'home') return '';
   if (section === 'analiza') return subSection ? `#analiza/${subSection}` : '#analiza';
   if (section === 'jocuri') return gameId ? `#jocuri/${gameId}` : '#jocuri';
+  if (section === 'dictionar') {
+    return dictTerm ? `#dictionar/${getDictionaryTermSlug(dictTerm)}` : '#dictionar';
+  }
   return `#${section}`;
 }
 
@@ -139,6 +154,9 @@ export default function App() {
   const [examExitRequestTick, setExamExitRequestTick] = useState<number>(0);
   const [otherTabExamLocked, setOtherTabExamLocked] = useState<boolean>(() =>
     isExamLockedByAnotherTab()
+  );
+  const [highlightedDictTerm, setHighlightedDictTerm] = useState<string | null>(
+    () => parseLocationToRoute().dictTerm
   );
   const isExamActiveRef = useRef<boolean>(false);
   const mainRef = useRef<HTMLElement | null>(null);
@@ -309,7 +327,8 @@ export default function App() {
     (
       section: MainSectionId,
       subSection: string | null = null,
-      gameId: GameSubId | null = null
+      gameId: GameSubId | null = null,
+      dictTerm: string | null = null
     ) => {
       if (isExamActiveRef.current && section !== 'teste-grila') {
         setExamExitRequestTick((t) => t + 1);
@@ -318,7 +337,8 @@ export default function App() {
 
       const nextSub = section === 'analiza' ? (subSection as AnalysisSubId) : null;
       const nextGame = section === 'jocuri' ? gameId : null;
-      const nextHash = buildHash(section, nextSub, nextGame);
+      const nextDictTerm = section === 'dictionar' ? dictTerm : null;
+      const nextHash = buildHash(section, nextSub, nextGame, nextDictTerm);
 
       clearPageSearchHighlights(mainRef.current);
       setShowGameExitWarning(false);
@@ -331,7 +351,8 @@ export default function App() {
         setQuizSessionCount((c) => c + 1);
       }
 
-      setRoute({ section, subSection: nextSub, gameId: nextGame });
+      setHighlightedDictTerm(nextDictTerm);
+      setRoute({ section, subSection: nextSub, gameId: nextGame, dictTerm: nextDictTerm });
 
       try {
         if (nextHash) {
@@ -345,9 +366,18 @@ export default function App() {
         // Ignore SecurityError in sandboxed Google Sites embeds (about:srcdoc)
       }
 
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (!nextDictTerm) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
     },
     []
+  );
+
+  const openDictionaryTerm = useCallback(
+    (term: string) => {
+      navigate('dictionar', null, null, term);
+    },
+    [navigate]
   );
 
   const forceGoHome = useCallback(() => {
@@ -392,6 +422,7 @@ export default function App() {
       if (parsed.section === 'teste-grila') {
         setQuizSessionCount((c) => c + 1);
       }
+      setHighlightedDictTerm(parsed.dictTerm);
       setRoute(parsed);
     };
 
@@ -474,41 +505,61 @@ export default function App() {
         />
       ) : (
         <div className="relative z-10 flex-1 flex flex-col">
-          {/* Compact Top Utility Strip: Baltagul (except Joacă, locked during Exam) + Search Bar or Big Funny Banner (Joacă) + Monitor + Sun/Moon Toggle */}
+          {/* Compact Top Utility Strip: Baltagul + small Dicționar (left, when main nav buttons are active) + optional Joacă banner (center) + Monitor + Sun/Moon + Search (far right) */}
           <header className="sticky top-0 z-30 bg-[#F8F4EC]/94 dark:bg-[#0B0D12]/92 backdrop-blur-md border-b border-[#1C1917]/12 dark:border-white/10 transition-colors">
             <div
-              className={`${containerWidthClass} mx-auto px-3 sm:px-8 min-h-[3.5rem] py-2 grid items-center gap-2 sm:gap-4 ${
+              className={`${containerWidthClass} mx-auto px-3 sm:px-8 min-h-[3.5rem] py-2 grid items-center gap-2 sm:gap-3 ${
                 route.section === 'jocuri'
-                  ? 'grid-cols-[1fr_auto] sm:grid-cols-[96px_1fr_auto]'
-                  : 'grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr]'
+                  ? 'grid-cols-[1fr_auto] sm:grid-cols-[auto_1fr_auto]'
+                  : 'grid-cols-[auto_1fr_auto]'
               }`}
             >
               {route.section === 'jocuri' ? (
-                <div className="hidden sm:block" aria-hidden="true" />
+                <div className="hidden sm:block sm:w-20" aria-hidden="true" />
               ) : route.section === 'teste-grila' ? (
                 <div aria-hidden="true" />
               ) : (
-                <button
-                  type="button"
-                  onClick={requestGoHome}
-                  aria-label="Baltagul"
-                  className="font-display italic font-semibold text-xl sm:text-2xl tracking-tight text-[#1C1917] hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:hover:text-[#93C5FD] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] rounded px-1 py-0.5 justify-self-start"
-                >
-                  Baltagul
-                </button>
+                <div className="flex items-center gap-2 sm:gap-2.5 justify-self-start min-w-0">
+                  <button
+                    type="button"
+                    onClick={requestGoHome}
+                    aria-label="Baltagul"
+                    className="font-display italic font-semibold text-xl sm:text-2xl tracking-tight text-[#1C1917] hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:hover:text-[#93C5FD] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] rounded px-1 py-0.5"
+                  >
+                    Baltagul
+                  </button>
+                  {showMainNavButtons && (
+                    <button
+                      type="button"
+                      onClick={() => navigate('dictionar')}
+                      aria-label="Dicționar"
+                      aria-current={route.section === 'dictionar' ? 'page' : undefined}
+                      title="Dicționar"
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+                        route.section === 'dictionar'
+                          ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
+                          : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/15 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/25 dark:hover:border-[#60A5FA]/60 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
+                      }`}
+                    >
+                      <BookOpen
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          route.section === 'dictionar'
+                            ? 'text-[#FBF8F1] dark:text-[#0B0D12]'
+                            : 'text-[#1D4ED8] dark:text-[#60A5FA]'
+                        }`}
+                      />
+                      <span>Dicționar</span>
+                    </button>
+                  )}
+                </div>
               )}
 
               <div className="flex items-center justify-center min-w-0 px-1">
-                {route.section === 'jocuri' ? (
+                {route.section === 'jocuri' && (
                   <p className="text-center text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-[#1D4ED8] dark:text-[#93C5FD] leading-tight">
                     Ciobane, ține căciula bine / Că baltagul vine după tine!
                   </p>
-                ) : route.section !== 'teste-grila' ? (
-                  <PageSearchBar
-                    targetRef={mainRef}
-                    routeKey={`${route.section}:${route.subSection ?? ''}:${route.gameId ?? ''}`}
-                  />
-                ) : null}
+                )}
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 justify-self-end">
@@ -561,6 +612,14 @@ export default function App() {
                     <Moon className="w-3.5 h-3.5 shrink-0" />
                   </button>
                 </div>
+
+                {!(route.section === 'teste-grila' && isExamActive) && (
+                  <PageSearchBar
+                    targetRef={mainRef}
+                    routeKey={`${route.section}:${route.subSection ?? ''}:${route.gameId ?? ''}`}
+                    expandDirection="left"
+                  />
+                )}
               </div>
             </div>
           </header>
@@ -707,42 +766,49 @@ export default function App() {
             </header>
           )}
 
-          <main ref={mainRef} className={`flex-1 ${containerWidthClass} w-full mx-auto px-4 sm:px-8 py-3 sm:py-4 transition-all duration-200`}>
-            {route.section === 'introducere' && <IntroducereSection />}
-            {route.section === 'actiune' && <ActiuneSection />}
-            {route.section === 'personaje' && <PersonajeSection />}
-            {route.section === 'analiza' && (
-              <AnalizaSection
-                activeSubId={route.subSection}
-                onSelectSub={(subId) => navigate('analiza', subId)}
-              />
-            )}
-            {route.section === 'opinii-critice' && <OpiniiCriticeSection />}
-            {route.section === 'dictionar' && (
-              <DictionarySection
-                onNavigate={(sec, sub) => navigate(sec, (sub as AnalysisSubId) ?? null)}
-              />
-            )}
-            {route.section === 'teste-grila' && (
-              <QuizEngine
-                key={quizSessionCount}
-                onBackToLessons={forceGoHome}
-                onExamActiveChange={setIsExamActive}
-                externalExitRequestTick={examExitRequestTick}
-              />
-            )}
-            {route.section === 'jocuri' && (
-              <GamesSection
-                activeGame={route.gameId}
-                onSelectGame={(gameId) => navigate('jocuri', null, gameId)}
-                onBackToLessons={forceGoHome}
-                isGameRunning={isGameRunning}
-                onGameRunningChange={setIsGameRunning}
-                showExitWarning={showGameExitWarning}
-                onRequestExitWarning={setShowGameExitWarning}
-              />
-            )}
-          </main>
+          <DictionaryLinkProvider
+            onOpenTerm={openDictionaryTerm}
+            enabled={route.section !== 'dictionar' && !isExamActive}
+          >
+            <main ref={mainRef} className={`flex-1 ${containerWidthClass} w-full mx-auto px-4 sm:px-8 py-3 sm:py-4 transition-all duration-200`}>
+              {route.section === 'introducere' && <IntroducereSection />}
+              {route.section === 'actiune' && <ActiuneSection />}
+              {route.section === 'personaje' && <PersonajeSection />}
+              {route.section === 'analiza' && (
+                <AnalizaSection
+                  activeSubId={route.subSection}
+                  onSelectSub={(subId) => navigate('analiza', subId)}
+                />
+              )}
+              {route.section === 'opinii-critice' && <OpiniiCriticeSection />}
+              {route.section === 'dictionar' && (
+                <DictionarySection
+                  onNavigate={(sec, sub) => navigate(sec, (sub as AnalysisSubId) ?? null)}
+                  highlightedTerm={highlightedDictTerm}
+                  onClearHighlight={() => setHighlightedDictTerm(null)}
+                />
+              )}
+              {route.section === 'teste-grila' && (
+                <QuizEngine
+                  key={quizSessionCount}
+                  onBackToLessons={forceGoHome}
+                  onExamActiveChange={setIsExamActive}
+                  externalExitRequestTick={examExitRequestTick}
+                />
+              )}
+              {route.section === 'jocuri' && (
+                <GamesSection
+                  activeGame={route.gameId}
+                  onSelectGame={(gameId) => navigate('jocuri', null, gameId)}
+                  onBackToLessons={forceGoHome}
+                  isGameRunning={isGameRunning}
+                  onGameRunningChange={setIsGameRunning}
+                  showExitWarning={showGameExitWarning}
+                  onRequestExitWarning={setShowGameExitWarning}
+                />
+              )}
+            </main>
+          </DictionaryLinkProvider>
         </div>
       )}
 

@@ -11,6 +11,7 @@ import {
 } from '../data/novelContent';
 import type { AnalysisSubId, ContentBlock } from '../types';
 import { CharacterRelationsSchema, VitoriaRouteMap } from './ActiuneVisuals';
+import { DictText } from './DictionaryText';
 
 const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
   <section className="space-y-2 min-w-0">
@@ -23,7 +24,7 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
     <div className="editorial-prose text-[#292524] dark:text-[#DDD6C8]">
       {block.paragraphs.map((p, i) => (
         <p key={i} className="break-words">
-          {p}
+          <DictText text={p} />
         </p>
       ))}
     </div>
@@ -41,7 +42,7 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
         </div>
         {block.media.caption && (
           <figcaption className="px-4 py-2.5 text-base leading-[1.7] text-justify indent-7 text-[#44403C] dark:text-[#CFC8BA] border-t border-[#1C1917]/10 dark:border-white/8 break-words">
-            {block.media.caption}
+            <DictText text={block.media.caption} />
           </figcaption>
         )}
       </figure>
@@ -58,11 +59,11 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
               {item.title}
             </h4>
             <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
-              {item.text}
+              <DictText text={item.text} />
             </p>
             {item.quote && (
               <p className="text-base font-medium leading-[1.7] text-justify indent-7 text-[#1C1917] dark:text-[#EAE4D7] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
-                {item.quote}
+                <DictText text={item.quote} />
               </p>
             )}
           </div>
@@ -73,7 +74,7 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
     {block.quote && (
       <blockquote className="my-2 py-3 px-4 rounded-xl bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#11141C] dark:border-[#60A5FA]/25 min-w-0">
         <p className="text-base font-medium text-justify indent-7 text-[#1C1917] dark:text-[#F2ECE0] leading-[1.7] break-words">
-          {block.quote.text}
+          <DictText text={block.quote.text} />
         </p>
         {block.quote.source && (
           <footer className="mt-1 text-base font-medium text-justify text-[#1D4ED8] dark:text-[#60A5FA]">
@@ -152,11 +153,11 @@ export const ActiuneSection: React.FC = () => {
             {activeStage.title}
           </h3>
           <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
-            {activeStage.summary}
+            <DictText text={activeStage.summary} />
           </p>
           <p className="text-base leading-[1.7] text-justify text-[#1E40AF] dark:text-[#93C5FD] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
             <span className="font-semibold text-[#44403C] dark:text-[#B6B0A4]">Repere: </span>
-            {activeStage.keyDetail}
+            <DictText text={activeStage.keyDetail} />
           </p>
         </div>
       </section>
@@ -172,7 +173,7 @@ export const ActiuneSection: React.FC = () => {
         <div className="editorial-prose text-[#292524] dark:text-[#DDD6C8]">
           {ACTIUNE_SUMMARY_PARAGRAPHS.map((paragraph, index) => (
             <p key={index} className="break-words">
-              {paragraph}
+              <DictText text={paragraph} />
             </p>
           ))}
         </div>
@@ -210,12 +211,12 @@ export const PersonajeSection: React.FC = () => (
                 {person.name}
               </h4>
               <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
-                {person.roleSummary}
+                <DictText text={person.roleSummary} />
               </p>
             </div>
             <p className="text-base leading-[1.7] text-justify text-[#1E40AF] dark:text-[#93C5FD] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
               <span className="font-semibold text-[#44403C] dark:text-[#B6B0A4]">Moment cheie: </span>
-              {person.keyMoment}
+              <DictText text={person.keyMoment} />
             </p>
           </section>
         ))}
@@ -282,17 +283,17 @@ export const OpiniiCriticeSection: React.FC = () => (
             </div>
 
             <p className="text-base font-semibold leading-[1.7] text-justify text-[#1D4ED8] dark:text-[#93C5FD] break-words">
-              {item.thesis}
+              <DictText text={item.thesis} />
             </p>
 
             <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
-              {item.summary}
+              <DictText text={item.summary} />
             </p>
           </div>
 
           {item.keyQuote && (
             <blockquote className="pt-2 border-t border-[#1C1917]/10 dark:border-white/8 text-base font-medium leading-[1.7] text-justify indent-7 text-[#1C1917] dark:text-[#EAE4D7] break-words">
-              {item.keyQuote}
+              <DictText text={item.keyQuote} />
             </blockquote>
           )}
         </section>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Compass, GitBranch, MapPin, Users } from 'lucide-react';
+import { DictText } from './DictionaryText';
 
 interface RouteStop {
   id: string;
@@ -738,7 +739,7 @@ export const VitoriaRouteMap: React.FC = () => {
           {activeStop.name} — {activeStop.role}
         </h4>
         <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
-          {activeStop.detail}
+          <DictText text={activeStop.detail} />
         </p>
         <p className="text-base leading-[1.7] text-justify text-[#44403C] dark:text-[#A9B0BE] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
           <span className="font-semibold text-[#1E40AF] dark:text-[#93C5FD]">Personaje: </span>
@@ -1249,7 +1250,7 @@ export const CharacterRelationsSchema: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
-                    {link.description}
+                    <DictText text={link.description} />
                   </p>
                 </button>
               );

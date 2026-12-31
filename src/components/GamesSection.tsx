@@ -10,6 +10,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import type { GameSubId } from '../types';
+import { DictText } from './DictionaryText';
 
 const STORAGE_BEST_BALTAG = 'baltagul_game_best_baltag';
 const STORAGE_BEST_HERD = 'baltagul_game_best_herd';
@@ -1612,7 +1613,7 @@ const SecretWordGame: React.FC<{
         </div>
 
         <p className="text-base leading-[1.7] font-medium text-justify text-[#1C1917] dark:text-[#F6F1E7] max-w-2xl mx-auto">
-          {current.clue}
+          <DictText text={current.clue} />
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 py-2">

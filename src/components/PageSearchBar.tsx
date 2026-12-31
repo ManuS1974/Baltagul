@@ -76,6 +76,7 @@ function shouldSkipTextNode(node: Text, root: HTMLElement): boolean {
       tag === 'INPUT' ||
       tag === 'TEXTAREA' ||
       tag === 'SELECT' ||
+      el.getAttribute('role') === 'search' ||
       el.getAttribute('aria-hidden') === 'true'
     ) {
       return true;
@@ -160,9 +161,15 @@ function applyHighlights(root: HTMLElement, rawQuery: string): HTMLElement[] {
 interface PageSearchBarProps {
   targetRef: React.RefObject<HTMLElement | null>;
   routeKey: string;
+  expandDirection?: 'left' | 'right';
 }
 
-export const PageSearchBar: React.FC<PageSearchBarProps> = ({ targetRef, routeKey }) => {
+export const PageSearchBar: React.FC<PageSearchBarProps> = ({
+  targetRef,
+  routeKey,
+  expandDirection = 'left',
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [totalMatches, setTotalMatches] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -174,8 +181,15 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({ targetRef, routeKe
     setQuery('');
     setTotalMatches(0);
     setActiveIndex(0);
+    setIsOpen(false);
     matchesRef.current = [];
   }, [routeKey]);
+
+  useEffect(() => {
+    if (isOpen) {
+      inputRef.current?.focus();
+    }
+  }, [isOpen]);
 
   const setActiveHit = useCallback((nextIndex: number, scroll: boolean) => {
     const hits = matchesRef.current;
@@ -235,20 +249,19 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({ targetRef, routeKe
     };
   }, [targetRef]);
 
-  const handleClear = () => {
+  const handleClearOrClose = () => {
     clearPageSearchHighlights(targetRef.current);
     matchesRef.current = [];
     setQuery('');
     setTotalMatches(0);
     setActiveIndex(0);
-    inputRef.current?.focus();
+    setIsOpen(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
       e.preventDefault();
-      handleClear();
-      inputRef.current?.blur();
+      handleClearOrClose();
       return;
     }
     if (e.key === 'Enter' && matchesRef.current.length > 0) {
@@ -258,6 +271,10 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({ targetRef, routeKe
   };
 
   const handleIconClick = () => {
+    if (!isOpen) {
+      setIsOpen(true);
+      return;
+    }
     if (matchesRef.current.length > 0) {
       setActiveHit(activeIndex + 1, true);
     } else {
@@ -267,11 +284,27 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({ targetRef, routeKe
 
   const hasQuery = query.trim().length > 0;
 
+  if (!isOpen && !hasQuery) {
+    return (
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        aria-label="Caută în pagină"
+        title="Caută"
+        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#EFE8DA]/90 hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#1D4ED8] dark:bg-[#161A24] dark:hover:bg-[#1E2332] dark:border-white/12 dark:text-[#60A5FA] shadow-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+      >
+        <Search className="w-4 h-4 shrink-0" strokeWidth={2.25} />
+      </button>
+    );
+  }
+
   return (
     <div
       role="search"
       aria-label="Căutare în pagină"
-      className="flex items-center w-full max-w-[175px] sm:w-[225px] sm:max-w-[225px] md:w-[260px] md:max-w-[260px] h-8 rounded-lg bg-[#EFE8DA]/90 dark:bg-[#161A24] border border-[#1C1917]/14 dark:border-white/14 focus-within:border-[#1D4ED8] dark:focus-within:border-[#60A5FA] focus-within:ring-2 focus-within:ring-[#1D4ED8]/25 dark:focus-within:ring-[#60A5FA]/25 transition-colors px-2.5 gap-1"
+      className={`flex items-center w-[165px] sm:w-[210px] h-8 rounded-lg bg-[#EFE8DA]/95 dark:bg-[#161A24] border border-[#1D4ED8]/50 dark:border-[#60A5FA]/50 ring-2 ring-[#1D4ED8]/15 dark:ring-[#60A5FA]/15 transition-all px-2 gap-1 shrink-0 ${
+        expandDirection === 'right' ? 'flex-row-reverse' : 'flex-row'
+      }`}
     >
       <input
         ref={inputRef}
@@ -279,12 +312,11 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({ targetRef, routeKe
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Caută"
         aria-label="Caută în pagină"
         enterKeyHint="search"
         autoComplete="off"
         spellCheck={false}
-        className="w-full min-w-0 bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F6F1E7] placeholder:text-[#6B645C] dark:placeholder:text-[#9CA3B3] focus:outline-none"
+        className="w-full min-w-0 bg-transparent text-xs sm:text-sm font-medium text-[#1C1917] dark:text-[#F6F1E7] focus:outline-none"
       />
 
       {hasQuery && (
@@ -319,17 +351,15 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({ targetRef, routeKe
         </div>
       )}
 
-      {hasQuery ? (
-        <button
-          type="button"
-          onClick={handleClear}
-          aria-label="Șterge căutarea"
-          title="Șterge"
-          className="inline-flex items-center justify-center w-5 h-5 rounded text-[#57534E] hover:text-[#1D4ED8] dark:text-[#A9B0BE] dark:hover:text-[#60A5FA] transition-colors shrink-0"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
-      ) : null}
+      <button
+        type="button"
+        onClick={handleClearOrClose}
+        aria-label="Închide căutarea"
+        title="Închide"
+        className="inline-flex items-center justify-center w-5 h-5 rounded text-[#57534E] hover:text-[#1D4ED8] dark:text-[#A9B0BE] dark:hover:text-[#60A5FA] transition-colors shrink-0"
+      >
+        <X className="w-3.5 h-3.5" />
+      </button>
 
       <button
         type="button"
