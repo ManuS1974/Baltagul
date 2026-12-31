@@ -212,10 +212,51 @@ function createInitialDodgeState(): DodgeState {
   };
 }
 
-const BaltagDodgeGame: React.FC<{
+interface GameControlProps {
   soundOn: boolean;
   onRunningChange: (running: boolean) => void;
-}> = ({ soundOn, onRunningChange }) => {
+  isPaused: boolean;
+  showIntermediateScore: boolean;
+  onResume: () => void;
+}
+
+const IntermediateScoreCard: React.FC<{
+  score: number;
+  detail?: string;
+  onResume: () => void;
+}> = ({ score, detail, onResume }) => (
+  <div
+    role="status"
+    className="rounded-xl bg-[#EFF6FF] dark:bg-[#1B2438] border border-[#1D4ED8]/45 dark:border-[#60A5FA]/55 p-4 flex flex-wrap items-center justify-center sm:justify-between gap-3"
+  >
+    <div className="text-center sm:text-left space-y-0.5">
+      <p className="font-mono-num text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F6F1E7]">
+        Punctaj intermediar:{' '}
+        <span className="text-[#1D4ED8] dark:text-[#93C5FD]">{score} p</span>
+      </p>
+      {detail && (
+        <p className="font-mono-num text-xs sm:text-sm text-[#44403C] dark:text-[#D8DEE8]">
+          {detail}
+        </p>
+      )}
+    </div>
+    <button
+      type="button"
+      onClick={onResume}
+      className="px-5 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+    >
+      Continui
+    </button>
+  </div>
+);
+
+const BaltagDodgeGame: React.FC<GameControlProps> = ({
+  soundOn,
+  onRunningChange,
+  isPaused,
+  showIntermediateScore,
+  onResume,
+}) => {
   const [phase, setPhase] = useState<'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY'>('TITLE_MENU');
   const [bestScore, setBestScore] = useState<number | null>(() => readBestScore(STORAGE_BEST_BALTAG));
   const [hud, setHud] = useState<{
@@ -241,15 +282,20 @@ const BaltagDodgeGame: React.FC<{
   const dragOffsetXRef = useRef<number>(0);
   const soundRef = useRef<boolean>(soundOn);
   const phaseRef = useRef(phase);
+  const isPausedRef = useRef<boolean>(isPaused);
 
   useEffect(() => {
     soundRef.current = soundOn;
   }, [soundOn]);
 
   useEffect(() => {
+    isPausedRef.current = isPaused;
+  }, [isPaused]);
+
+  useEffect(() => {
     phaseRef.current = phase;
-    onRunningChange(phase === 'PLAYING');
-  }, [phase, onRunningChange]);
+    onRunningChange(phase === 'PLAYING' && !showIntermediateScore);
+  }, [phase, showIntermediateScore, onRunningChange]);
 
   useEffect(() => {
     return () => onRunningChange(false);
@@ -299,23 +345,88 @@ const BaltagDodgeGame: React.FC<{
     playTone(soundRef.current, 493.88, 0.12, 'triangle', 0.08);
   };
 
-  // Stop dragging immediately if pointer is released anywhere or window loses focus
+  // Sync exact frozen score/time when paused and cancel any active drag
   useEffect(() => {
+    if (!isPaused) return;
+    stopDragging();
+    const st = stateRef.current;
+    setHud({
+      score: st.score,
+      lives: st.lives,
+      elapsed: Math.floor(st.elapsed),
+      dodges: st.dodges,
+    });
+    setRenderState({ ...st });
+  }, [isPaused, stopDragging]);
+
+  // Stop dragging immediately if pointer is released anywhere or window loses focus,
+  // and track global pointermove/touchmove so mobile WebViews never lose the drag
+  useEffect(() => {
+    const mapClientToArena = (clientX: number, clientY: number) => {
+      const svg = svgRef.current;
+      if (!svg) return null;
+      const ctm = svg.getScreenCTM();
+      if (ctm) {
+        try {
+          const pt = svg.createSVGPoint();
+          pt.x = clientX;
+          pt.y = clientY;
+          const local = pt.matrixTransform(ctm.inverse());
+          return { x: local.x, y: local.y };
+        } catch {
+          // fallback below
+        }
+      }
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      return {
+        x: ((clientX - rect.left) / rect.width) * DODGE_WIDTH,
+        y: ((clientY - rect.top) / rect.height) * DODGE_HEIGHT,
+      };
+    };
+
+    const onGlobalPointerMove = (e: PointerEvent) => {
+      if (!isDraggingRef.current || phaseRef.current !== 'PLAYING' || isPausedRef.current) return;
+      if (dragPointerIdRef.current !== null && e.pointerId !== dragPointerIdRef.current) return;
+      const st = stateRef.current;
+      if (st.headlessTimer > 0) {
+        stopDragging(e.pointerId);
+        return;
+      }
+      const pt = mapClientToArena(e.clientX, e.clientY);
+      if (!pt) return;
+      const targetX = Math.max(34, Math.min(DODGE_WIDTH - 34, pt.x + dragOffsetXRef.current));
+      const delta = targetX - st.shepherdX;
+      if (delta < -0.5) st.shepherdFacing = -1;
+      else if (delta > 0.5) st.shepherdFacing = 1;
+      st.shepherdX = targetX;
+    };
+
+    const onGlobalTouchMove = (e: TouchEvent) => {
+      if (isDraggingRef.current && e.cancelable) {
+        e.preventDefault();
+      }
+    };
+
     const onGlobalPointerUp = (e: PointerEvent) => stopDragging(e.pointerId);
     const onWindowBlur = () => stopDragging();
+    window.addEventListener('pointermove', onGlobalPointerMove);
+    window.addEventListener('touchmove', onGlobalTouchMove, { passive: false });
     window.addEventListener('pointerup', onGlobalPointerUp);
     window.addEventListener('pointercancel', onGlobalPointerUp);
     window.addEventListener('blur', onWindowBlur);
     return () => {
+      window.removeEventListener('pointermove', onGlobalPointerMove);
+      window.removeEventListener('touchmove', onGlobalTouchMove);
       window.removeEventListener('pointerup', onGlobalPointerUp);
       window.removeEventListener('pointercancel', onGlobalPointerUp);
       window.removeEventListener('blur', onWindowBlur);
     };
   }, [stopDragging]);
 
-  // Main animation loop
+  // Main animation loop (freezes cleanly when paused, preserving score & elapsed time)
   useEffect(() => {
-    if (phase !== 'PLAYING') return;
+    if (phase !== 'PLAYING' || isPaused) return;
 
     let rafId = 0;
     let lastTs = performance.now();
@@ -449,11 +560,23 @@ const BaltagDodgeGame: React.FC<{
 
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [phase, finishRound]);
+  }, [phase, isPaused, finishRound]);
 
   const clientToArena = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
     if (!svg) return null;
+    const ctm = svg.getScreenCTM();
+    if (ctm) {
+      try {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const local = pt.matrixTransform(ctm.inverse());
+        return { x: local.x, y: local.y };
+      } catch {
+        // fallback below
+      }
+    }
     const rect = svg.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
     return {
@@ -463,16 +586,17 @@ const BaltagDodgeGame: React.FC<{
   };
 
   const handleArenaPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (phaseRef.current !== 'PLAYING') return;
+    if (phaseRef.current !== 'PLAYING' || isPausedRef.current) return;
     const st = stateRef.current;
     if (st.headlessTimer > 0) return;
 
     const pt = clientToArena(e.clientX, e.clientY);
     if (!pt) return;
 
-    // Allow dragging ONLY when the cursor/finger starts directly on the shepherd
-    const onShepherdX = Math.abs(pt.x - st.shepherdX) <= 44;
-    const onShepherdY = pt.y >= GROUND_Y - 94 && pt.y <= GROUND_Y + 20;
+    // Wider hit-box on touch phones so thumb dragging catches the shepherd reliably
+    const hitHalfW = e.pointerType === 'touch' ? 60 : 44;
+    const onShepherdX = Math.abs(pt.x - st.shepherdX) <= hitHalfW;
+    const onShepherdY = pt.y >= GROUND_Y - 110 && pt.y <= GROUND_Y + 28;
     if (!onShepherdX || !onShepherdY) return;
 
     e.preventDefault();
@@ -487,7 +611,7 @@ const BaltagDodgeGame: React.FC<{
   };
 
   const handleArenaPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!isDraggingRef.current || phaseRef.current !== 'PLAYING') return;
+    if (!isDraggingRef.current || phaseRef.current !== 'PLAYING' || isPausedRef.current) return;
     if (dragPointerIdRef.current !== null && e.pointerId !== dragPointerIdRef.current) return;
 
     const st = stateRef.current;
@@ -564,6 +688,14 @@ const BaltagDodgeGame: React.FC<{
 
       {phase === 'PLAYING' && (
         <div className="space-y-3.5">
+          {showIntermediateScore && (
+            <IntermediateScoreCard
+              score={hud.score}
+              detail={`Timp: ${hud.elapsed}s · Vieți: ${hud.lives}/${MAX_DODGE_LIVES}`}
+              onResume={onResume}
+            />
+          )}
+
           {/* Lives & live message */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-1.5" aria-label={`Vieți rămase: ${hud.lives} din ${MAX_DODGE_LIVES}`}>
@@ -588,18 +720,18 @@ const BaltagDodgeGame: React.FC<{
             <p className="text-sm font-medium text-[#44403C] dark:text-[#DDD6C8] text-center flex-1">
               {statusMessage}
             </p>
+          </div>
 
+          {/* Interactive SVG Arena — touch-none on both wrapper & SVG for optimal phone dragging */}
+          <div className="relative rounded-xl overflow-hidden border border-[#1D4ED8]/35 dark:border-[#60A5FA]/50 bg-gradient-to-b from-[#E7EEF7] via-[#F4EFE3] to-[#C8DEC4] dark:from-[#0C1222] dark:via-[#121A2E] dark:to-[#183324] shadow-inner select-none touch-none">
             <button
               type="button"
+              onPointerDown={(e) => e.stopPropagation()}
               onClick={() => finishRound(stateRef.current.score)}
-              className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#44403C] dark:bg-[#24304A] dark:hover:bg-[#2C3A57] dark:border-white/28 dark:text-[#DDD6C8] transition-colors"
+              className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
             >
               Oprește runda
             </button>
-          </div>
-
-          {/* Interactive SVG Arena */}
-          <div className="rounded-xl overflow-hidden border border-[#1D4ED8]/35 dark:border-[#60A5FA]/50 bg-gradient-to-b from-[#E7EEF7] via-[#F4EFE3] to-[#C8DEC4] dark:from-[#0C1222] dark:via-[#121A2E] dark:to-[#183324] shadow-inner select-none">
             <svg
               ref={svgRef}
               viewBox={`0 0 ${DODGE_WIDTH} ${DODGE_HEIGHT}`}
@@ -851,10 +983,13 @@ const MeadowEntitySvg: React.FC<{ kind: MeadowSlotKind }> = ({ kind }) => {
   return null;
 };
 
-const HerdCollectorGame: React.FC<{
-  soundOn: boolean;
-  onRunningChange: (running: boolean) => void;
-}> = ({ soundOn, onRunningChange }) => {
+const HerdCollectorGame: React.FC<GameControlProps> = ({
+  soundOn,
+  onRunningChange,
+  isPaused,
+  showIntermediateScore,
+  onResume,
+}) => {
   const [phase, setPhase] = useState<'TITLE_MENU' | 'PLAYING' | 'ROUND_SUMMARY'>('TITLE_MENU');
   const [score, setScore] = useState<number>(0);
   const [lives, setLives] = useState<number>(3);
@@ -869,8 +1004,8 @@ const HerdCollectorGame: React.FC<{
   const scoreRef = useRef<number>(0);
 
   useEffect(() => {
-    onRunningChange(phase === 'PLAYING');
-  }, [phase, onRunningChange]);
+    onRunningChange(phase === 'PLAYING' && !showIntermediateScore);
+  }, [phase, showIntermediateScore, onRunningChange]);
 
   useEffect(() => {
     return () => onRunningChange(false);
@@ -908,7 +1043,7 @@ const HerdCollectorGame: React.FC<{
   };
 
   useEffect(() => {
-    if (phase !== 'PLAYING') return;
+    if (phase !== 'PLAYING' || isPaused) return;
     const timer = window.setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
@@ -919,10 +1054,10 @@ const HerdCollectorGame: React.FC<{
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [phase, finishRound]);
+  }, [phase, isPaused, finishRound]);
 
   useEffect(() => {
-    if (phase !== 'PLAYING') return;
+    if (phase !== 'PLAYING' || isPaused) return;
 
     const spawnTick = () => {
       setSlots((prev) => {
@@ -954,10 +1089,10 @@ const HerdCollectorGame: React.FC<{
     spawnTick();
     const interval = window.setInterval(spawnTick, 820);
     return () => window.clearInterval(interval);
-  }, [phase]);
+  }, [phase, isPaused]);
 
   const handleSlotClick = (idx: number) => {
-    if (phase !== 'PLAYING') return;
+    if (phase !== 'PLAYING' || isPaused) return;
     const target = slots[idx];
     if (target.kind === 'empty') return;
 
@@ -1059,18 +1194,27 @@ const HerdCollectorGame: React.FC<{
 
       {phase === 'PLAYING' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-medium text-[#44403C] dark:text-[#DDD6C8] text-center flex-1">
+          {showIntermediateScore && (
+            <IntermediateScoreCard
+              score={score}
+              detail={`Timp rămas: ${timeLeft}s · Vieți: ${lives}/3`}
+              onResume={onResume}
+            />
+          )}
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <p className="text-sm font-medium text-[#44403C] dark:text-[#DDD6C8] text-center">
               {feedback}
             </p>
-            <button
-              type="button"
-              onClick={() => finishRound(scoreRef.current)}
-              className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#44403C] dark:bg-[#24304A] dark:hover:bg-[#2C3A57] dark:border-white/28 dark:text-[#DDD6C8] transition-colors"
-            >
-              Oprește runda
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => finishRound(scoreRef.current)}
+            className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+          >
+            Oprește runda
+          </button>
 
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
             {slots.map((slot, idx) => (
@@ -1222,10 +1366,13 @@ const MemoryCardIcon: React.FC<{ pairId: string }> = ({ pairId }) => {
   }
 };
 
-const BaltagPairsGame: React.FC<{
-  soundOn: boolean;
-  onRunningChange: (running: boolean) => void;
-}> = ({ soundOn, onRunningChange }) => {
+const BaltagPairsGame: React.FC<GameControlProps> = ({
+  soundOn,
+  onRunningChange,
+  isPaused,
+  showIntermediateScore,
+  onResume,
+}) => {
   const [deck, setDeck] = useState<MemoryCardItem[]>(() => createShuffledDeck());
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
   const [mismatchIndices, setMismatchIndices] = useState<number[]>([]);
@@ -1247,8 +1394,8 @@ const BaltagPairsGame: React.FC<{
   const isPlaying = (moves > 0 || flippedIndices.length > 0) && !allFound;
 
   useEffect(() => {
-    onRunningChange(isPlaying);
-  }, [isPlaying, onRunningChange]);
+    onRunningChange(isPlaying && !showIntermediateScore);
+  }, [isPlaying, showIntermediateScore, onRunningChange]);
 
   useEffect(() => {
     return () => {
@@ -1274,7 +1421,7 @@ const BaltagPairsGame: React.FC<{
   };
 
   const handleCardClick = (idx: number) => {
-    if (locked) return;
+    if (locked || isPaused) return;
     if (flippedIndices.includes(idx)) return;
     const card = deck[idx];
     if (matchedPairs.includes(card.pairId)) return;
@@ -1374,16 +1521,16 @@ const BaltagPairsGame: React.FC<{
           <span className="text-[#2D6A4F] dark:text-[#6EE7B7]">
             Record: {bestMoves !== null ? `${bestMoves} mutări` : '—'}
           </span>
-          <button
-            type="button"
-            onClick={resetGame}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-xs font-semibold text-[#1C1917] dark:bg-[#24304A] dark:hover:bg-[#2C3A57] dark:border-white/28 dark:text-[#F6F1E7] transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Amestecă</span>
-          </button>
         </div>
       </div>
+
+      {showIntermediateScore && isPlaying && (
+        <IntermediateScoreCard
+          score={score}
+          detail={`Perechi: ${matchedPairs.length}/${MEMORY_PAIRS.length} · Mutări: ${moves}`}
+          onResume={onResume}
+        />
+      )}
 
       <div
         role="status"
@@ -1397,6 +1544,17 @@ const BaltagPairsGame: React.FC<{
       >
         {pairFeedback.text}
       </div>
+
+      {!allFound && (
+        <button
+          type="button"
+          onClick={resetGame}
+          className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Amestecă</span>
+        </button>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {deck.map((card, idx) => {
@@ -1490,12 +1648,19 @@ const RO_ALPHABET = [
 
 const MAX_WORD_MISTAKES = 6;
 
-const SecretWordGame: React.FC<{
-  soundOn: boolean;
-  onRunningChange: (running: boolean) => void;
-}> = ({ soundOn, onRunningChange }) => {
+const SecretWordGame: React.FC<GameControlProps> = ({
+  soundOn,
+  onRunningChange,
+  isPaused,
+  showIntermediateScore,
+  onResume,
+}) => {
   const [wordIndex, setWordIndex] = useState<number>(0);
-  const [guessedLetters, setGuessedLetters] = useState<string[]>([]);
+  const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [wrongLetters, setWrongLetters] = useState<string[]>([]);
+  const [mistakes, setMistakes] = useState<number>(0);
+  const [slotFeedback, setSlotFeedback] = useState<{ text: string; badIndex: number | null } | null>(null);
   const [score, setScore] = useState<number>(0);
   const [streak, setStreak] = useState<number>(0);
   const [bestStreak, setBestStreak] = useState<number | null>(() => readBestScore(STORAGE_BEST_WORDS));
@@ -1503,57 +1668,117 @@ const SecretWordGame: React.FC<{
   const current = WORD_PUZZLES[wordIndex];
   const letters = Array.from(current.word);
 
-  const wrongGuesses = guessedLetters.filter((l) => !letters.includes(l));
-  const mistakes = wrongGuesses.length;
   const isLost = mistakes >= MAX_WORD_MISTAKES;
-  const isWon = letters.every((ch) => guessedLetters.includes(ch));
-  const isPlaying = (guessedLetters.length > 0 || streak > 0) && !isWon && !isLost;
+  const isWon = letters.length > 0 && revealedIndices.length === letters.length;
+  const isPlaying = (revealedIndices.length > 0 || mistakes > 0 || streak > 0) && !isWon && !isLost;
 
   useEffect(() => {
-    onRunningChange(isPlaying);
-  }, [isPlaying, onRunningChange]);
+    onRunningChange(isPlaying && !showIntermediateScore);
+  }, [isPlaying, showIntermediateScore, onRunningChange]);
 
   useEffect(() => {
     return () => onRunningChange(false);
   }, [onRunningChange]);
 
-  const handleLetterPick = (letter: string) => {
-    if (isWon || isLost || guessedLetters.includes(letter)) return;
-    const nextGuessed = [...guessedLetters, letter];
-    setGuessedLetters(nextGuessed);
-
-    if (letters.includes(letter)) {
-      playTone(soundOn, 620, 0.09, 'sine', 0.08);
-      const completedNow = letters.every((ch) => nextGuessed.includes(ch));
-      if (completedNow) {
-        const starsLeft = MAX_WORD_MISTAKES - mistakes;
-        setScore((prev) => prev + 10 + 50 + starsLeft * 10);
-        playTone(soundOn, 784, 0.16, 'triangle', 0.09);
-        setStreak((prev) => {
-          const nextStreak = prev + 1;
-          setBestStreak((bestPrev) => {
-            if (bestPrev === null || nextStreak > bestPrev) {
-              writeBestScore(STORAGE_BEST_WORDS, nextStreak);
-              return nextStreak;
-            }
-            return bestPrev;
-          });
+  const registerWin = (currentMistakes: number) => {
+    const starsLeft = MAX_WORD_MISTAKES - currentMistakes;
+    setScore((prev) => prev + 10 + 50 + starsLeft * 10);
+    playTone(soundOn, 784, 0.16, 'triangle', 0.09);
+    setStreak((prev) => {
+      const nextStreak = prev + 1;
+      setBestStreak((bestPrev) => {
+        if (bestPrev === null || nextStreak > bestPrev) {
+          writeBestScore(STORAGE_BEST_WORDS, nextStreak);
           return nextStreak;
+        }
+        return bestPrev;
+      });
+      return nextStreak;
+    });
+  };
+
+  const handleSlotSelect = (idx: number) => {
+    if (isWon || isLost || isPaused || revealedIndices.includes(idx)) return;
+    setSelectedIndex((prev) => (prev === idx ? null : idx));
+    setSlotFeedback(null);
+  };
+
+  const handleLetterPick = (letter: string) => {
+    if (isWon || isLost || isPaused) return;
+    const unrevealedForLetter = letters
+      .map((ch, idx) => (ch === letter && !revealedIndices.includes(idx) ? idx : -1))
+      .filter((idx) => idx !== -1);
+
+    if (wrongLetters.includes(letter)) return;
+    if (unrevealedForLetter.length === 0 && letters.includes(letter)) return;
+
+    // If the player explicitly chose a blank position, check ONLY that exact position.
+    if (selectedIndex !== null && !revealedIndices.includes(selectedIndex)) {
+      if (letters[selectedIndex] === letter) {
+        const nextRevealed = [...revealedIndices, selectedIndex];
+        setRevealedIndices(nextRevealed);
+        setSelectedIndex(null);
+        setSlotFeedback(null);
+        playTone(soundOn, 620, 0.09, 'sine', 0.08);
+        if (nextRevealed.length === letters.length) {
+          registerWin(mistakes);
+        } else {
+          setScore((prev) => prev + 10);
+        }
+      } else {
+        const nextMistakes = mistakes + 1;
+        setMistakes(nextMistakes);
+        if (unrevealedForLetter.length === 0) {
+          setWrongLetters((prev) => (prev.includes(letter) ? prev : [...prev, letter]));
+        }
+        setSlotFeedback({
+          text: `Litera „${letter}” nu se potrivește pe poziția ${selectedIndex + 1}.`,
+          badIndex: selectedIndex,
         });
+        playTone(soundOn, 230, 0.14, 'sawtooth', 0.06);
+        if (nextMistakes >= MAX_WORD_MISTAKES) {
+          setStreak(0);
+          setSelectedIndex(null);
+        }
+      }
+      return;
+    }
+
+    // No explicit position selected: reveal ONLY ONE unrevealed occurrence (never all at once).
+    if (unrevealedForLetter.length > 0) {
+      const targetIdx = unrevealedForLetter[0];
+      const nextRevealed = [...revealedIndices, targetIdx];
+      setRevealedIndices(nextRevealed);
+      setSlotFeedback(null);
+      playTone(soundOn, 620, 0.09, 'sine', 0.08);
+      if (nextRevealed.length === letters.length) {
+        registerWin(mistakes);
       } else {
         setScore((prev) => prev + 10);
       }
     } else {
+      const nextMistakes = mistakes + 1;
+      setMistakes(nextMistakes);
+      setWrongLetters((prev) => (prev.includes(letter) ? prev : [...prev, letter]));
+      setSlotFeedback({
+        text: `Litera „${letter}” nu apare în cuvânt.`,
+        badIndex: null,
+      });
       playTone(soundOn, 230, 0.14, 'sawtooth', 0.06);
-      if (mistakes + 1 >= MAX_WORD_MISTAKES) {
+      if (nextMistakes >= MAX_WORD_MISTAKES) {
         setStreak(0);
+        setSelectedIndex(null);
       }
     }
   };
 
   const nextWord = () => {
     setWordIndex((prev) => (prev + 1) % WORD_PUZZLES.length);
-    setGuessedLetters([]);
+    setRevealedIndices([]);
+    setSelectedIndex(null);
+    setWrongLetters([]);
+    setMistakes(0);
+    setSlotFeedback(null);
     playTone(soundOn, 480, 0.09, 'triangle', 0.07);
   };
 
@@ -1567,7 +1792,7 @@ const SecretWordGame: React.FC<{
           <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#E5E0D5] text-justify">
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
-              Citește indiciul din „Baltagul” și alege literele potrivite înainte să se stingă cele 6 stele de pe cerul nopții.
+              Citește indiciul din „Baltagul”, selectează poziția dorită (opțional) și alege litera potrivită — câte o singură poziție odată — înainte să se stingă cele 6 stele.
             </p>
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
@@ -1590,6 +1815,25 @@ const SecretWordGame: React.FC<{
           </span>
         </div>
       </div>
+
+      {showIntermediateScore && isPlaying && (
+        <IntermediateScoreCard
+          score={score}
+          detail={`Cuvânt: ${wordIndex + 1}/${WORD_PUZZLES.length} · Stele: ${MAX_WORD_MISTAKES - mistakes}/${MAX_WORD_MISTAKES}`}
+          onResume={onResume}
+        />
+      )}
+
+      {!(isWon || isLost) && (
+        <button
+          type="button"
+          onClick={nextWord}
+          className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FBF8F1]/98 hover:bg-white border border-[#1D4ED8]/45 text-[#1C1917] shadow-lg backdrop-blur-md dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#EAE5DA] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Alt cuvânt</span>
+        </button>
+      )}
 
       <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#172033]/90 border border-[#1C1917]/12 dark:border-white/25 p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-center gap-2" aria-label={`Stele rămase: ${MAX_WORD_MISTAKES - mistakes}`}>
@@ -1617,23 +1861,50 @@ const SecretWordGame: React.FC<{
 
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 py-2">
           {letters.map((ch, idx) => {
-            const visible = isLost || guessedLetters.includes(ch);
+            const isRevealed = revealedIndices.includes(idx);
+            const visible = isLost || isRevealed;
+            const isSelected = !isWon && !isLost && !isRevealed && selectedIndex === idx;
+            const isBad = slotFeedback?.badIndex === idx && !isRevealed && !isLost;
             return (
-              <span
+              <button
                 key={idx}
-                className={`w-10 h-12 sm:w-12 sm:h-14 rounded-lg border-b-2 flex items-center justify-center text-xl sm:text-2xl font-bold transition-colors ${
+                type="button"
+                disabled={isWon || isLost || isRevealed}
+                onClick={() => handleSlotSelect(idx)}
+                aria-pressed={isSelected}
+                aria-label={
                   visible
-                    ? isLost && !guessedLetters.includes(ch)
+                    ? `Poziția ${idx + 1}: ${ch}`
+                    : isSelected
+                      ? `Poziția ${idx + 1} selectată`
+                      : `Alege poziția ${idx + 1}`
+                }
+                className={`w-10 h-12 sm:w-12 sm:h-14 rounded-lg border-b-2 flex items-center justify-center text-xl sm:text-2xl font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+                  visible
+                    ? isLost && !isRevealed
                       ? 'bg-[#FEE2E2]/80 border-[#DC2626] text-[#991B1B] dark:bg-[#3B171B] dark:border-[#F87171] dark:text-[#FCA5A5]'
                       : 'bg-white border-[#1D4ED8] text-[#1C1917] dark:bg-[#1B2030] dark:border-[#60A5FA] dark:text-[#F6F1E7]'
-                    : 'bg-[#FBF8F1]/60 border-[#1C1917]/30 text-transparent dark:bg-[#222D45] dark:border-white/25'
+                    : isSelected
+                      ? isBad
+                        ? 'bg-[#FEE2E2]/90 border-[#DC2626] ring-2 ring-[#DC2626]/70 text-transparent dark:bg-[#3A171B] dark:border-[#F87171] dark:ring-[#F87171]/70 scale-105'
+                        : 'bg-[#DBEAFE]/80 border-[#1D4ED8] ring-2 ring-[#1D4ED8]/70 text-transparent dark:bg-[#1E3A5F] dark:border-[#60A5FA] dark:ring-[#60A5FA]/80 scale-105 cursor-pointer'
+                      : 'bg-[#FBF8F1]/80 hover:bg-white border-[#1C1917]/35 hover:border-[#1D4ED8]/70 text-transparent dark:bg-[#222D45] dark:hover:bg-[#2C3A57] dark:border-white/30 dark:hover:border-[#60A5FA]/70 cursor-pointer'
                 }`}
               >
                 {visible ? ch : '_'}
-              </span>
+              </button>
             );
           })}
         </div>
+
+        {slotFeedback && !isWon && !isLost && (
+          <p
+            role="status"
+            className="text-center text-sm font-medium text-[#991B1B] dark:text-[#FCA5A5]"
+          >
+            {slotFeedback.text}
+          </p>
+        )}
 
         {isWon || isLost ? (
           <div className="text-center space-y-3 pt-2">
@@ -1659,22 +1930,30 @@ const SecretWordGame: React.FC<{
         ) : (
           <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 max-w-2xl mx-auto">
             {RO_ALPHABET.map((letter) => {
-              const picked = guessedLetters.includes(letter);
-              const hit = picked && letters.includes(letter);
-              const miss = picked && !letters.includes(letter);
+              const inWord = letters.includes(letter);
+              const revealedCount = letters.filter(
+                (ch, idx) => ch === letter && revealedIndices.includes(idx),
+              ).length;
+              const totalCount = letters.filter((ch) => ch === letter).length;
+              const exhausted = inWord && revealedCount === totalCount;
+              const partialHit = inWord && revealedCount > 0 && revealedCount < totalCount;
+              const miss = wrongLetters.includes(letter);
+              const disabled = exhausted || miss;
 
               return (
                 <button
                   key={letter}
                   type="button"
-                  disabled={picked}
+                  disabled={disabled}
                   onClick={() => handleLetterPick(letter)}
                   className={`min-w-[40px] h-11 px-2.5 rounded-lg border text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
-                    hit
+                    exhausted
                       ? 'bg-[#DCFCE7] border-[#16A34A] text-[#14532D] dark:bg-[#132C1E] dark:border-[#34D399] dark:text-[#A7F3D0]'
-                      : miss
-                        ? 'bg-[#FEE2E2]/70 border-[#DC2626]/40 text-[#991B1B]/60 dark:bg-[#2E161A] dark:border-[#F87171]/35 dark:text-[#FCA5A5]/80'
-                        : 'bg-[#FBF8F1] hover:bg-white border-[#1C1917]/15 text-[#1C1917] dark:bg-[#181C27] dark:hover:bg-[#212736] dark:border-white/32 dark:text-[#F6F1E7]'
+                      : partialHit
+                        ? 'bg-[#DCFCE7]/55 hover:bg-[#DCFCE7] border-[#16A34A]/65 text-[#14532D] dark:bg-[#132C1E]/75 dark:hover:bg-[#1B3E2A] dark:border-[#34D399]/65 dark:text-[#A7F3D0]'
+                        : miss
+                          ? 'bg-[#FEE2E2]/70 border-[#DC2626]/40 text-[#991B1B]/60 dark:bg-[#2E161A] dark:border-[#F87171]/35 dark:text-[#FCA5A5]/80'
+                          : 'bg-[#FBF8F1] hover:bg-white border-[#1C1917]/15 text-[#1C1917] dark:bg-[#181C27] dark:hover:bg-[#212736] dark:border-white/32 dark:text-[#F6F1E7]'
                   }`}
                 >
                   {letter}
@@ -1719,9 +1998,12 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
   onRequestExitWarning,
 }) => {
   const [soundOn] = useState<boolean>(true);
+  const [showIntermediateScore, setShowIntermediateScore] = useState<boolean>(false);
   const activeGameRef = useRef<HTMLElement | null>(null);
+  const isPaused = showExitWarning || showIntermediateScore;
 
   useEffect(() => {
+    setShowIntermediateScore(false);
     if (!activeGame) return;
     const timer = window.setTimeout(() => {
       activeGameRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
@@ -1729,15 +2011,20 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
     return () => window.clearTimeout(timer);
   }, [activeGame]);
 
-  const handleConfirmLeaveGame = () => {
+  const handleQuitToIntermediateScore = () => {
     onRequestExitWarning(false);
+    setShowIntermediateScore(true);
     onGameRunningChange(false);
-    onBackToLessons();
+  };
+
+  const handleResumeGame = () => {
+    setShowIntermediateScore(false);
   };
 
   const handlePickGame = (id: GameSubId) => {
     if (id === activeGame) return;
     onRequestExitWarning(false);
+    setShowIntermediateScore(false);
     onGameRunningChange(false);
     onSelectGame(id);
   };
@@ -1761,7 +2048,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
             </button>
             <button
               type="button"
-              onClick={handleConfirmLeaveGame}
+              onClick={handleQuitToIntermediateScore}
               className="px-5 py-2.5 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#DC2626]/50 text-[#991B1B] dark:bg-[#3A171B] dark:hover:bg-[#4C1D24] dark:border-[#F87171]/70 dark:text-[#FECACA] text-sm font-bold transition-colors"
             >
               Renunți
@@ -1796,16 +2083,40 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
           className="scroll-mt-16 rounded-xl bg-[#FBF8F1]/95 dark:bg-[#1B2336]/95 border border-[#1C1917]/12 dark:border-white/25 p-5 sm:p-7"
         >
           {activeGame === 'baltag' && (
-            <BaltagDodgeGame soundOn={soundOn} onRunningChange={onGameRunningChange} />
+            <BaltagDodgeGame
+              soundOn={soundOn}
+              onRunningChange={onGameRunningChange}
+              isPaused={isPaused}
+              showIntermediateScore={showIntermediateScore}
+              onResume={handleResumeGame}
+            />
           )}
           {activeGame === 'turma' && (
-            <HerdCollectorGame soundOn={soundOn} onRunningChange={onGameRunningChange} />
+            <HerdCollectorGame
+              soundOn={soundOn}
+              onRunningChange={onGameRunningChange}
+              isPaused={isPaused}
+              showIntermediateScore={showIntermediateScore}
+              onResume={handleResumeGame}
+            />
           )}
           {activeGame === 'perechi' && (
-            <BaltagPairsGame soundOn={soundOn} onRunningChange={onGameRunningChange} />
+            <BaltagPairsGame
+              soundOn={soundOn}
+              onRunningChange={onGameRunningChange}
+              isPaused={isPaused}
+              showIntermediateScore={showIntermediateScore}
+              onResume={handleResumeGame}
+            />
           )}
           {activeGame === 'cuvinte' && (
-            <SecretWordGame soundOn={soundOn} onRunningChange={onGameRunningChange} />
+            <SecretWordGame
+              soundOn={soundOn}
+              onRunningChange={onGameRunningChange}
+              isPaused={isPaused}
+              showIntermediateScore={showIntermediateScore}
+              onResume={handleResumeGame}
+            />
           )}
         </section>
       )}

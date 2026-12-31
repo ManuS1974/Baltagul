@@ -30,13 +30,25 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
         isLargeView ? 'max-w-none' : 'max-w-6xl'
       }`}
     >
-      {/* Top Bar: Search on Left + Monitor & Light/Dark Symbol Switch on Right */}
+      {/* Top Bar: Search & Dicționar on Left + Monitor & Light/Dark Symbol Switch on Right */}
       <div className="flex items-center justify-between gap-2.5 pb-3">
-        <PageSearchBar
-          targetRef={contentRef}
-          routeKey="home"
-          expandDirection="right"
-        />
+        <div className="flex items-center gap-2 min-w-0">
+          <PageSearchBar
+            targetRef={contentRef}
+            routeKey="home"
+            expandDirection="right"
+          />
+          <button
+            type="button"
+            onClick={() => onNavigate('dictionar' as MainSectionId)}
+            aria-label="Dicționar"
+            title="Dicționar"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-semibold bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/15 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/48 dark:hover:border-[#60A5FA]/60 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD] shadow-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
+            <span>Dicționar</span>
+          </button>
+        </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
           <button
@@ -94,16 +106,6 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
       {/* Artistic Header */}
       <header className="text-center pt-1 pb-6 md:pb-8">
         <div className="relative flex flex-wrap items-center justify-center gap-2 max-w-lg mx-auto">
-          <button
-            type="button"
-            onClick={() => onNavigate('dictionar' as MainSectionId)}
-            aria-label="Dicționar"
-            title="Dicționar"
-            className="sm:absolute sm:left-0 sm:top-1/2 sm:-translate-y-1/2 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/15 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/48 dark:hover:border-[#60A5FA]/60 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD] shadow-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
-            <span>Dicționar</span>
-          </button>
 
           <h1
             className="font-display italic font-semibold tracking-tight text-[#1C1917] dark:text-[#F6F1E7] heading-hero mx-auto text-center"
