@@ -481,14 +481,14 @@ const BaltagDodgeGame: React.FC<{
   const isBlinking = st.invulnTimer > 0 && !isHeadless;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1C1917]/10 dark:border-white/10">
-        <div className="space-y-2 max-w-2xl">
-          <h2 className="heading-section font-bold text-[#1C1917] dark:text-[#F6F1E7]">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/10">
+        <div className="space-y-1.5 max-w-2xl">
+          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
             Ferește-ți căciula de baltag!
           </h2>
-          <div className="space-y-1 text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
-            <p>
+          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
+            <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
               Ferește ciobanul din stânga în dreapta pe pășune (cu tastele săgeți{' '}
               <kbd className="px-1.5 py-0.5 rounded bg-[#EFE8DA] dark:bg-[#1E2332] text-xs font-bold">
@@ -499,7 +499,7 @@ const BaltagDodgeGame: React.FC<{
               </kbd>
               , tastele A/D, butoanele de sub teren sau atingând stânga/dreapta pe ecran) din calea baltagului flotant. Dacă baltagul îl lovește, ciobanul își pierde capul cu tot cu căciulă și pierde 1 viață din 5!
             </p>
-            <p>
+            <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
               Primești <strong>+10 puncte</strong> pentru fiecare secundă de supraviețuire și{' '}
               <strong>+25 puncte bonus</strong> de fiecare dată când baltagul coboară și îl ratează la mustață.
@@ -755,7 +755,7 @@ const BaltagDodgeGame: React.FC<{
       {phase === 'ROUND_SUMMARY' && (
         <div className="rounded-xl bg-[#F3EDE0]/90 dark:bg-[#0F131C]/90 border border-[#1D4ED8]/35 dark:border-[#60A5FA]/35 p-6 sm:p-8 text-center space-y-4">
           <Sparkles className="w-8 h-8 text-[#1D4ED8] dark:text-[#60A5FA] mx-auto" />
-          <h3 className="text-xl font-bold text-center text-[#1C1917] dark:text-[#F6F1E7]">
+          <h3 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
             Căciula a căzut, dar ciobanul nu se lasă!
           </h3>
           <p className="text-base leading-[1.7] text-[#292524] dark:text-[#DDD6C8]">
@@ -997,18 +997,18 @@ const HerdCollectorGame: React.FC<{
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1C1917]/10 dark:border-white/10">
-        <div className="space-y-2 max-w-2xl">
-          <h2 className="heading-section font-bold text-[#1C1917] dark:text-[#F6F1E7]">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/10">
+        <div className="space-y-1.5 max-w-2xl">
+          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
             Strânge turma pe plai
           </h2>
-          <div className="space-y-1 text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
-            <p>
+          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
+            <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
               Apasă rapid pe oile și mieii care apar pe pășunea din Tarcău timp de 35 de secunde, evitând lupii. Ai 3 vieți.
             </p>
-            <p>
+            <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
               Oița albă aduce <strong>+10 puncte</strong>, oița neagră <strong>+20 puncte</strong>, mielușelul{' '}
               <strong>+25 puncte</strong>, iar atingerea unui lup scade <strong>1 viață</strong>.
@@ -1109,7 +1109,7 @@ const HerdCollectorGame: React.FC<{
       {phase === 'ROUND_SUMMARY' && (
         <div className="rounded-xl bg-[#F3EDE0]/90 dark:bg-[#0F131C]/90 border border-[#1D4ED8]/35 dark:border-[#60A5FA]/35 p-6 sm:p-8 text-center space-y-4">
           <Sparkles className="w-8 h-8 text-[#1D4ED8] dark:text-[#60A5FA] mx-auto" />
-          <h3 className="text-xl font-bold text-center text-[#1C1917] dark:text-[#F6F1E7]">
+          <h3 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
             Runda s-a încheiat!
           </h3>
           <p className="text-base leading-[1.7] text-[#292524] dark:text-[#DDD6C8]">
@@ -1347,18 +1347,18 @@ const BaltagPairsGame: React.FC<{
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1C1917]/10 dark:border-white/10">
-        <div className="space-y-2 max-w-2xl">
-          <h2 className="heading-section font-bold text-[#1C1917] dark:text-[#F6F1E7]">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/10">
+        <div className="space-y-1.5 max-w-2xl">
+          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
             Perechi din Baltagul
           </h2>
-          <div className="space-y-1 text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
-            <p>
+          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
+            <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
               Ai 12 cartonașe ascunse (6 perechi de motive din roman). Întoarce câte două pe rând până le descoperi pe toate.
             </p>
-            <p>
+            <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
               Fiecare pereche potrivită aduce <strong>+50 puncte</strong>, iar terminarea din mai puțin de 14 mutări adaugă bonus de memorie (+20 pct pentru fiecare mutare economisită).
             </p>
@@ -1477,7 +1477,7 @@ const WORD_PUZZLES: WordPuzzleEntry[] = [
   { word: 'DORNA', clue: 'Ținutul spre care a pornit Nechifor Lipan în toamnă ca să cumpere trei sute de oi.' },
   { word: 'SABASA', clue: 'Satul de pe celălalt versant unde Vitoria îl găsește pe câinele Lupu la un gospodar.' },
   { word: 'VITORIA', clue: 'Munteanca hotărâtă și ageră care pornește pe urmele soțului dispărut.' },
-  { word: 'MINODORA', clue: 'Fiica Lipanilor, trimisă de mamă la Mănăstirea Văratec înaintea drumului.' },
+  { word: 'MINODORA', clue: 'Fiica Lipanilor, lăsată de mamă la Mănăstirea Văratic la mătușa Melania, fără gând de călugărie, înaintea drumului.' },
   { word: 'BORCA', clue: 'Localitate de pe valea Bistriței unde munteanca ia parte la un botez în drumul ei.' },
   { word: 'CRUCEA', clue: 'Satul unde Vitoria întâlnește o nuntă cu lăutari și urează mirilor belșug.' },
   { word: 'CALISTRAT', clue: 'Numele celui dintâi dintre cei doi tovarăși care l-au trădat pe Nechifor Lipan.' },
@@ -1558,18 +1558,18 @@ const SecretWordGame: React.FC<{
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#1C1917]/10 dark:border-white/10">
-        <div className="space-y-2 max-w-2xl">
-          <h2 className="heading-section font-bold text-[#1C1917] dark:text-[#F6F1E7]">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/10">
+        <div className="space-y-1.5 max-w-2xl">
+          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
             Cuvântul tainic
           </h2>
-          <div className="space-y-1 text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
-            <p>
+          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
+            <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
               Citește indiciul din „Baltagul” și alege literele potrivite înainte să se stingă cele 6 stele de pe cerul nopții.
             </p>
-            <p>
+            <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
               Fiecare literă ghicită aduce <strong>+10 puncte</strong>, cuvântul complet <strong>+50 puncte</strong>, plus{' '}
               <strong>+10 puncte</strong> pentru fiecare stea rămasă aprinsă.

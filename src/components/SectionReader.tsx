@@ -13,14 +13,14 @@ import type { AnalysisSubId, ContentBlock } from '../types';
 import { CharacterRelationsSchema, VitoriaRouteMap } from './ActiuneVisuals';
 
 const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
-  <section className="space-y-4 min-w-0">
+  <section className="space-y-2 min-w-0">
     {block.heading && (
-      <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight">
+      <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-1 border-b border-[#1C1917]/12 dark:border-white/10">
         {block.heading}
       </h3>
     )}
 
-    <div className="space-y-3.5 editorial-prose text-[#292524] dark:text-[#DDD6C8]">
+    <div className="editorial-prose text-[#292524] dark:text-[#DDD6C8]">
       {block.paragraphs.map((p, i) => (
         <p key={i} className="break-words">
           {p}
@@ -29,7 +29,7 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
     </div>
 
     {block.media && (
-      <figure className="my-3 max-w-xl mx-auto overflow-hidden rounded-xl bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#0D1017] dark:border-[#60A5FA]/25">
+      <figure className="my-2 max-w-xl mx-auto overflow-hidden rounded-xl bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#0D1017] dark:border-[#60A5FA]/25">
         <div className="aspect-[4/3] w-full overflow-hidden bg-[#12141A]">
           <img
             src={block.media.src}
@@ -40,7 +40,7 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
           />
         </div>
         {block.media.caption && (
-          <figcaption className="px-4 py-3 text-base leading-[1.7] text-justify text-[#44403C] dark:text-[#CFC8BA] border-t border-[#1C1917]/10 dark:border-white/8 break-words">
+          <figcaption className="px-4 py-2.5 text-base leading-[1.7] text-justify indent-7 text-[#44403C] dark:text-[#CFC8BA] border-t border-[#1C1917]/10 dark:border-white/8 break-words">
             {block.media.caption}
           </figcaption>
         )}
@@ -48,20 +48,20 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
     )}
 
     {block.bullets && block.bullets.length > 0 && (
-      <div className="grid grid-cols-1 gap-3 pt-1">
+      <div className="grid grid-cols-1 gap-2.5 pt-1">
         {block.bullets.map((item, idx) => (
           <div
             key={idx}
-            className="rounded-xl bg-[#F3EDE0]/85 border border-[#1C1917]/10 dark:bg-[#13161E]/85 dark:border-white/8 p-4 sm:p-5 space-y-2 min-w-0"
+            className="rounded-xl bg-[#F3EDE0]/85 border border-[#1C1917]/10 dark:bg-[#13161E]/85 dark:border-white/8 p-4 space-y-1.5 min-w-0"
           >
-            <h4 className="text-base font-bold text-center text-[#1D4ED8] dark:text-[#93C5FD] break-words">
+            <h4 className="text-base font-bold text-center text-[#1D4ED8] dark:text-[#93C5FD] pb-1 border-b border-[#1C1917]/10 dark:border-white/8 break-words">
               {item.title}
             </h4>
-            <p className="text-base leading-[1.7] text-justify text-[#292524] dark:text-[#DDD6C8] break-words">
+            <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
               {item.text}
             </p>
             {item.quote && (
-              <p className="text-base font-medium leading-[1.7] text-justify text-[#1C1917] dark:text-[#EAE4D7] pt-2 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
+              <p className="text-base font-medium leading-[1.7] text-justify indent-7 text-[#1C1917] dark:text-[#EAE4D7] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
                 {item.quote}
               </p>
             )}
@@ -71,12 +71,12 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
     )}
 
     {block.quote && (
-      <blockquote className="my-4 py-4 px-5 rounded-xl bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#11141C] dark:border-[#60A5FA]/25 min-w-0">
-        <p className="text-base font-medium text-justify text-[#1C1917] dark:text-[#F2ECE0] leading-[1.7] break-words">
+      <blockquote className="my-2 py-3 px-4 rounded-xl bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#11141C] dark:border-[#60A5FA]/25 min-w-0">
+        <p className="text-base font-medium text-justify indent-7 text-[#1C1917] dark:text-[#F2ECE0] leading-[1.7] break-words">
           {block.quote.text}
         </p>
         {block.quote.source && (
-          <footer className="mt-2 text-base font-medium text-justify text-[#1D4ED8] dark:text-[#60A5FA]">
+          <footer className="mt-1 text-base font-medium text-justify text-[#1D4ED8] dark:text-[#60A5FA]">
             {block.quote.source}
           </footer>
         )}
@@ -86,12 +86,12 @@ const ContentBlockRenderer: React.FC<{ block: ContentBlock }> = ({ block }) => (
 );
 
 export const IntroducereSection: React.FC = () => (
-  <article className="space-y-8">
-    <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-4 border-b border-[#1C1917]/12 dark:border-white/10">
+  <article className="space-y-2.5">
+    <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
       Introducere
     </h2>
 
-    <div className="space-y-8">
+    <div className="space-y-3">
       {INTRODUCERE_BLOCKS.map((block, idx) => (
         <ContentBlockRenderer key={idx} block={block} />
       ))}
@@ -104,22 +104,22 @@ export const ActiuneSection: React.FC = () => {
   const activeStage = ACTION_STAGES.find((s) => s.id === selectedStageId) ?? ACTION_STAGES[0];
 
   return (
-    <article className="space-y-8">
-      <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-4 border-b border-[#1C1917]/12 dark:border-white/10">
+    <article className="space-y-3">
+      <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
         Acțiune
       </h2>
 
       {/* Interactive Journey Itinerary */}
       <section
         aria-label="Itinerarul acțiunii"
-        className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/25 dark:bg-[#12151E] dark:border-[#60A5FA]/22 p-5 sm:p-6 space-y-5"
+        className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/25 dark:bg-[#12151E] dark:border-[#60A5FA]/22 p-4 sm:p-5 space-y-3"
       >
-        <div className="flex items-center justify-center gap-2 text-base font-semibold text-center text-[#1D4ED8] dark:text-[#93C5FD]">
+        <div className="flex items-center justify-center gap-2 text-base font-bold text-center text-[#1D4ED8] dark:text-[#93C5FD] pb-1.5 border-b border-[#1C1917]/10 dark:border-white/8">
           <Compass className="w-4 h-4 shrink-0" />
           <span>Itinerar interactiv pe etapele căutării</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           {ACTION_STAGES.map((stage) => {
             const active = stage.id === selectedStageId;
             return (
@@ -127,7 +127,7 @@ export const ActiuneSection: React.FC = () => {
                 key={stage.id}
                 type="button"
                 onClick={() => setSelectedStageId(stage.id)}
-                className={`w-full min-h-[42px] flex items-center justify-center text-center rounded-md px-2.5 py-1.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+                className={`w-full min-h-[40px] flex items-center justify-center text-center rounded-md px-2.5 py-1.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                   active
                     ? 'bg-[#1D4ED8]/12 border-[#1D4ED8]/65 text-[#1C1917] dark:bg-[#60A5FA]/15 dark:border-[#60A5FA]/65 dark:text-[#F6F1E7]'
                     : 'bg-[#F3EDE0]/80 border-[#1C1917]/10 text-[#292524] hover:text-[#1C1917] hover:border-[#1C1917]/25 dark:bg-[#171B26]/80 dark:border-white/8 dark:text-[#CFC8BA] dark:hover:text-[#F6F1E7] dark:hover:border-white/20'
@@ -141,20 +141,20 @@ export const ActiuneSection: React.FC = () => {
           })}
         </div>
 
-        <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/8 p-5 space-y-3 min-w-0">
+        <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/8 p-4 space-y-2 min-w-0">
           <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-medium text-[#1D4ED8] dark:text-[#60A5FA]">
             <MapPin className="w-4 h-4 shrink-0" />
             <span>{activeStage.place}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono-num">{activeStage.chapters}</span>
           </div>
-          <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7]">
+          <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
             {activeStage.title}
           </h3>
-          <p className="text-base leading-[1.7] text-justify text-[#292524] dark:text-[#DDD6C8] break-words">
+          <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
             {activeStage.summary}
           </p>
-          <p className="text-base leading-[1.7] text-justify text-[#1E40AF] dark:text-[#93C5FD] pt-2 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
+          <p className="text-base leading-[1.7] text-justify text-[#1E40AF] dark:text-[#93C5FD] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
             <span className="font-semibold text-[#44403C] dark:text-[#B6B0A4]">Repere: </span>
             {activeStage.keyDetail}
           </p>
@@ -165,11 +165,11 @@ export const ActiuneSection: React.FC = () => {
       <VitoriaRouteMap />
 
       {/* Presentation of Action */}
-      <section className="space-y-4">
-        <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7]">
+      <section className="space-y-2">
+        <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
           Prezentarea acțiunii
         </h3>
-        <div className="space-y-4 editorial-prose text-[#292524] dark:text-[#DDD6C8]">
+        <div className="editorial-prose text-[#292524] dark:text-[#DDD6C8]">
           {ACTIUNE_SUMMARY_PARAGRAPHS.map((paragraph, index) => (
             <p key={index} className="break-words">
               {paragraph}
@@ -182,8 +182,8 @@ export const ActiuneSection: React.FC = () => {
 };
 
 export const PersonajeSection: React.FC = () => (
-  <article className="space-y-8">
-    <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-4 border-b border-[#1C1917]/12 dark:border-white/10">
+  <article className="space-y-3">
+    <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
       Personaje
     </h2>
 
@@ -191,29 +191,29 @@ export const PersonajeSection: React.FC = () => (
     <CharacterRelationsSchema />
 
     {/* Presentation of Character Roles */}
-    <section aria-label="Prezentarea rolurilor personajelor" className="space-y-4">
-      <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7]">
+    <section aria-label="Prezentarea rolurilor personajelor" className="space-y-2.5">
+      <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
         Prezentarea rolurilor în roman
       </h3>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {CHARACTER_PROFILES.map((person) => (
           <section
             key={person.id}
-            className="rounded-xl bg-[#FBF8F1]/95 border border-[#1C1917]/12 dark:bg-[#12151E]/90 dark:border-white/10 p-5 flex flex-col justify-between space-y-3 min-w-0"
+            className="rounded-xl bg-[#FBF8F1]/95 border border-[#1C1917]/12 dark:bg-[#12151E]/90 dark:border-white/10 p-4 sm:p-5 flex flex-col justify-between space-y-2 min-w-0"
           >
-            <div className="space-y-2 min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-center text-[#1D4ED8] dark:text-[#60A5FA]">
+            <div className="space-y-1.5 min-w-0">
+              <p className="text-xs font-semibold text-center text-[#1D4ED8] dark:text-[#60A5FA]">
                 {person.category}
               </p>
-              <h4 className="text-lg sm:text-xl font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] break-words">
+              <h4 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8 break-words">
                 {person.name}
               </h4>
-              <p className="text-base leading-[1.7] text-justify text-[#292524] dark:text-[#DDD6C8] break-words">
+              <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
                 {person.roleSummary}
               </p>
             </div>
-            <p className="text-base leading-[1.7] text-justify text-[#1E40AF] dark:text-[#93C5FD] pt-2.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
+            <p className="text-base leading-[1.7] text-justify text-[#1E40AF] dark:text-[#93C5FD] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
               <span className="font-semibold text-[#44403C] dark:text-[#B6B0A4]">Moment cheie: </span>
               {person.keyMoment}
             </p>
@@ -237,15 +237,15 @@ export const AnalizaSection: React.FC<AnalizaSectionProps> = ({
   const currentButton = ANALYSIS_SUB_BUTTONS.find((b) => b.id === currentSubId);
 
   return (
-    <article className="space-y-6">
-      <div className="rounded-xl bg-[#FBF8F1]/95 border border-[#1C1917]/12 dark:bg-[#12151E]/85 dark:border-white/10 p-5 sm:p-8 space-y-7">
-        <header className="pb-5 border-b border-[#1C1917]/10 dark:border-white/10">
+    <article className="space-y-3">
+      <div className="rounded-xl bg-[#FBF8F1]/95 border border-[#1C1917]/12 dark:bg-[#12151E]/85 dark:border-white/10 p-4 sm:p-6 space-y-3">
+        <header className="pb-1.5 border-b border-[#1C1917]/10 dark:border-white/10">
           <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight">
             {currentButton?.label ?? section.title}
           </h2>
         </header>
 
-        <div className="space-y-8">
+        <div className="space-y-3">
           {section.blocks.map((block, i) => (
             <ContentBlockRenderer key={i} block={block} />
           ))}
@@ -256,23 +256,23 @@ export const AnalizaSection: React.FC<AnalizaSectionProps> = ({
 };
 
 export const OpiniiCriticeSection: React.FC = () => (
-  <article className="space-y-8">
-    <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-4 border-b border-[#1C1917]/12 dark:border-white/10">
+  <article className="space-y-3">
+    <h2 className="heading-page font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] tracking-tight pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
       Opinii critice
     </h2>
 
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       {OPINII_CRITICE.map((item) => (
         <section
           key={item.id}
-          className="rounded-xl bg-[#FBF8F1]/95 border border-[#1C1917]/12 dark:bg-[#12151E]/90 dark:border-white/10 p-6 flex flex-col justify-between space-y-4 min-w-0"
+          className="rounded-xl bg-[#FBF8F1]/95 border border-[#1C1917]/12 dark:bg-[#12151E]/90 dark:border-white/10 p-5 flex flex-col justify-between space-y-2.5 min-w-0"
         >
-          <div className="space-y-2.5 min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-center text-[#57534E] dark:text-[#A9B0BE]">
+          <div className="space-y-1.5 min-w-0">
+            <p className="text-xs font-semibold text-center text-[#57534E] dark:text-[#A9B0BE]">
               {item.eraLabel}
             </p>
 
-            <h3 className="text-xl sm:text-2xl font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] break-words">
+            <h3 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8 break-words">
               {item.critic}
             </h3>
 
@@ -285,13 +285,13 @@ export const OpiniiCriticeSection: React.FC = () => (
               {item.thesis}
             </p>
 
-            <p className="text-base leading-[1.7] text-justify text-[#292524] dark:text-[#DDD6C8] break-words">
+            <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
               {item.summary}
             </p>
           </div>
 
           {item.keyQuote && (
-            <blockquote className="pt-3 border-t border-[#1C1917]/10 dark:border-white/8 text-base font-medium leading-[1.7] text-justify text-[#1C1917] dark:text-[#EAE4D7] break-words">
+            <blockquote className="pt-2 border-t border-[#1C1917]/10 dark:border-white/8 text-base font-medium leading-[1.7] text-justify indent-7 text-[#1C1917] dark:text-[#EAE4D7] break-words">
               {item.keyQuote}
             </blockquote>
           )}

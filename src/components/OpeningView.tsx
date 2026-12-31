@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, Monitor, Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import type { ThemeMode } from '../App';
 import type { MainSectionId } from '../types';
 import { SheepSymbol } from './NocturnalArt';
@@ -28,20 +28,6 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
     >
       {/* Top Bar: Monitor + Light/Dark Symbol Switch */}
       <div className="flex items-center justify-end gap-2.5 pb-3">
-        {typeof window !== 'undefined' &&
-          (window.location.hostname.startsWith('ais-dev-') ||
-            window.location.hostname === 'localhost' ||
-            window.location.hostname === '127.0.0.1') && (
-            <a
-              href="./site_pentru_github.zip"
-              download="site_pentru_github.zip"
-              title="Descarcă versiunea actualizată pentru GitHub Pages"
-              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-semibold bg-[#EFE8DA]/90 hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#44403C] dark:bg-[#13161E]/90 dark:hover:bg-[#1E2332] dark:border-[#60A5FA]/25 dark:text-[#D6CFC2] shadow-sm transition-colors"
-            >
-              <Download className="w-3.5 h-3.5 shrink-0 text-[#1D4ED8] dark:text-[#60A5FA]" />
-              <span>Actualizare GitHub (ZIP)</span>
-            </a>
-          )}
 
         <button
           type="button"
@@ -123,7 +109,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
         <div className="mt-3 flex items-center justify-center gap-2.5 sm:gap-3.5 px-2">
           <SheepSymbol className="w-7 h-5 sm:w-8 sm:h-6 shrink-0" />
           <p className="text-sm sm:text-base font-semibold tracking-wide text-[#1E40AF] dark:text-[#93C5FD] text-center">
-            roman realist, tradițional, per. interbelică: 1930
+            Roman realist, tradițional, per. interbelică: 1930
           </p>
           <SheepSymbol className="w-7 h-5 sm:w-8 sm:h-6 shrink-0" flipped />
         </div>

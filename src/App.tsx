@@ -696,7 +696,7 @@ export default function App() {
               <div className="mt-3 flex items-center justify-center gap-2.5 sm:gap-3.5 px-2">
                 <SheepSymbol className="w-6 h-4 sm:w-7 sm:h-5 shrink-0" />
                 <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#1E40AF] dark:text-[#93C5FD] text-center">
-                  roman realist, tradițional, per. interbelică: 1930
+                  Roman realist, tradițional, per. interbelică: 1930
                 </p>
                 <SheepSymbol className="w-6 h-4 sm:w-7 sm:h-5 shrink-0" flipped />
               </div>
@@ -707,7 +707,7 @@ export default function App() {
             </header>
           )}
 
-          <main ref={mainRef} className={`flex-1 ${containerWidthClass} w-full mx-auto px-4 sm:px-8 py-5 sm:py-7 transition-all duration-200`}>
+          <main ref={mainRef} className={`flex-1 ${containerWidthClass} w-full mx-auto px-4 sm:px-8 py-3 sm:py-4 transition-all duration-200`}>
             {route.section === 'introducere' && <IntroducereSection />}
             {route.section === 'actiune' && <ActiuneSection />}
             {route.section === 'personaje' && <PersonajeSection />}

@@ -13,8 +13,8 @@ export const INTRODUCERE_BLOCKS: ContentBlock[] = [
   {
     heading: 'Date generale și încadrare',
     paragraphs: [
-      'Publicat în noiembrie 1930, în plină perioadă interbelică, romanul „Baltagul” reprezintă una dintre capodoperele prozei lui Mihail Sadoveanu și ale literaturii române. Opera este definită drept un roman realist, tradițional, mitic și inițiatic, în care observația riguroasă a vieții satului de munte se împletește cu o dimensiune arhetipală profundă.',
-      'În monumentala sa „Istorie a literaturii române de la origini până în prezent” (1941), George Călinescu definește „Baltagul” drept „o transpunere în proză a baladei Miorița” și o autentică epopee a vieții pastorale, subliniind echilibrul desăvârșit al construcției și forța caracterului eroinei.',
+      'Publicată în noiembrie 1930, capodopera lui Mihail Sadoveanu „Baltagul” îmbină observația riguroasă a vieții satului de munte cu o dimensiune arhetipală profundă, reunind filonul realist-tradițional cu valențe mitice și inițiatice.',
+      'În monumentala sa „Istorie a literaturii române de la origini până în prezent” (1941), George Călinescu numește această creație „o transpunere în proză a baladei Miorița” și o autentică epopee pastorală, subliniind echilibrul desăvârșit al construcției și forța caracterului eroinei.',
     ],
     quote: {
       text: '„Stăpâne, stăpâne, / Mai cheamă ș-un câne...”',
@@ -24,16 +24,16 @@ export const INTRODUCERE_BLOCKS: ContentBlock[] = [
   {
     heading: 'Repere esențiale ale operei',
     paragraphs: [
-      'Romanul reconstituie universul arhaic al muntenilor de pe valea Tarcăului, guvernat de legi nescrise, datini străvechi și un simț neclintit al rânduielii cosmice și morale.',
+      'Narațiunea reconstituie universul arhaic al muntenilor de pe valea Tarcăului, guvernat de legi nescrise, datini străvechi și un simț neclintit al rânduielii cosmice și morale.',
     ],
     bullets: [
       {
         title: 'Autor și an de apariție',
-        text: 'Mihail Sadoveanu — roman publicat în anul 1930 (perioada interbelică), într-un moment de deplină maturitate artistică a scriitorului.',
+        text: 'Mihail Sadoveanu — volum apărut în anul 1930 (perioada interbelică), într-un moment de deplină maturitate artistică a scriitorului.',
       },
       {
         title: 'Specie literară și caracter polivalent',
-        text: 'Roman realist și tradițional cu valențe de roman mitic, monografic al lumii pastorale, roman de familie, roman cu intrigă polițistă/detectivistică și Bildungsroman (prin parcursul inițiatic al lui Gheorghiță).',
+        text: 'Roman realist și tradițional, cu trăsături mitice, monografice ale lumii pastorale, de familie, cu intrigă detectivistică și de formare (Bildungsroman, prin parcursul lui Gheorghiță).',
       },
       {
         title: 'Coordonate spațio-temporale',
@@ -44,13 +44,13 @@ export const INTRODUCERE_BLOCKS: ContentBlock[] = [
 ];
 
 export const ACTIUNE_SUMMARY_PARAGRAPHS: string[] = [
-  'Acțiunea începe în satul de munte Măgura, de pe valea Tarcăului, unde Vitoria Lipan își așteaptă cu neliniște crescândă soțul, pe oierul Nechifor Lipan, plecat de peste două luni la Dorna să cumpere oi. Într-o noapte, un vis prevestitor — în care Nechifor îi apare călare, cu spatele întors, trecând spre asfințit o revărsare de ape — și semnele vremii ori ale gospodăriei (cocoșul cântând cu pliscul spre poartă) îi adâncesc bănuiala că acesta a pierit. Munteanca cere sfat preotului Daniil Milieș (care îi scrie fiului ei, Gheorghiță, aflat la iernat cu oile la Cristești, pe Jijia, alături de baciul Alexa) și vrăjitoarei satului, baba Maranda, apoi începe un post negru de douăsprezece vineri.',
-  'După ce Gheorghiță se întoarce acasă de sărbători, iar Boboteaza trece fără nicio veste, Vitoria și fiul ei merg la Mănăstirea Bistrița (unde femeia se roagă la icoana Sfintei Ana și primește îndrumarea starețului Visarion) și la prefectul din Piatra, căruia îi reclamă dispariția. Convinsă că Nechifor a fost ucis, hotărăște să plece ea însăși în căutarea lui. Pregătește totul cu rânduială: îi comandă lui Gheorghiță un baltag nou pe care îl sfințește la preot, o duce pe Minodora la Mănăstirea Văratic (adăpostind-o temporar la mătușa Melania pe durata căutării, ferind-o și de idila cu Ghiță Topor, fără nicio intenție de a se călugări), lasă gospodăria în grija argatului Mitrea, se împărtășește și vinde marfă (brânză, piei de miel, păpuși afumate) negustorului David pentru a strânge banii de drum.',
-  'Pe 10 martie, mama și fiul pornesc călare pe valea Bistriței, însoțiți până la Călugăreni de domnul David. Vitoria reface traseul lui Nechifor întrebând din han în han: la Bicaz (hanul lui Donea), la Călugăreni, la Farcașa (unde îl întâlnesc pe subprefectul Anastase Balmez și poposesc la fierarul moș Pricop, care își amintește de trecerea lui Lipan), apoi la Borca (unde participă la o cumătrie) și la Cruci (unde dau peste o nuntă). Ajunsă la Vatra Dornei, Vitoria află de la un slujbaș neamț, din condica de vânzări, că în luna noiembrie Nechifor a cumpărat 300 de oi de la Gheorghe Adamachi și Vasile Ursachi, apoi le-a vândut 100 de oi altor doi munteni cunoscuți, pornind împreună cu ei la vale, pe râul Neagra.',
-  'Urmând traseul turmei prin Broșteni și Borca, cei doi ajung în satul Sabasa (la crâșmarul Toma), unde află că trecuseră trei călăreți, apoi urcă și trec muntele Stânișoara (pe la Crucea Talienilor) și coboară la Suha, la hanul lui Iorgu Vasiliu și al soției sale, Maria. Aici descoperă că, după trecerea ciobanilor cu oile, prin Suha au trecut doar doi stăpâni — gospodarii Calistrat Bogza și Ilie Cuțui, din valea Doi Meri —, care susțin că i-au plătit lui Nechifor partea sa pe munte și că acesta s-ar fi întors spre casă.',
-  'Înțelegând că omorul s-a petrecut între Sabasa și Suha, Vitoria urzește împreună cu cucoana Maria o serie de iscodiri și îi cheamă pe cei doi la primărie, apoi se întoarce la Sabasa. Căutând din poartă în poartă împreună cu domnul Toma, îl găsește în curtea unui gospodar pe Lupu, câinele lui Nechifor, pripășit acolo din toamnă. La întoarcerea spre Suha, câinele, lăsat liber, îi conduce într-o râpă adâncă de lângă al doilea pod dinspre Sabasa, unde Gheorghiță și Vitoria găsesc osemintele lui Nechifor și ale calului său, femeia observând că țeasta soțului ei a fost spartă de baltag.',
-  'Gheorghiță rămâne peste noapte să privegheze rămășițele în râpă, în timp ce Vitoria anunță autoritățile din Sabasa și îl cheamă pe subprefectul Anastase Balmez. După constatarea oficială și interogarea la Suha a lui Bogza și Cuțui (care își mențin minciuna), Vitoria pregătește o înmormântare creștinească în cimitirul din Sabasa, invitându-i atât pe subprefect și pe cucoana Maria, cât și pe cei doi gospodari din Doi Meri, împreună cu soțiile lor.',
-  'La praznicul de pomenire din casa domnului Toma, Vitoria îi cere lui Calistrat Bogza baltagul ca să îl compare cu al lui Gheorghiță, i-l înmânează flăcăului și reconstituie cu o precizie tulburătoare scena crimei: în timp ce Cuțui a grăbit călare pe pisc pentru a sta de pază, Bogza a mers pe jos în urma lui Nechifor, ducându-și calul de căpăstru, l-a lovit pe la spate cu baltagul și l-a prăvălit în prăpastie cu tot cu cal. Când Vitoria rostește cuvintele că „pe baltag e scris sânge”, Bogza își pierde cumpătul, îl lovește cu pumnul pe Cuțui și se năpustește afară asupra lui Gheorghiță. Tânărul se apără și îl lovește scurt în frunte cu muchea baltagului lui Bogza, iar câinele Lupu se repede la beregata ucigașului. Ilie Cuțui se predă jandarmilor și mărturisește fapta, iar Bogza, aflat pe moarte, se spovedește preotului, recunoaște mobilul crimei și îi cere iertare Vitoriei. După împlinirea dreptății, văduva își planifică pașii următori: parastasele (de 3, 9 și 40 de zile), recuperarea turmei de la Ștefănești (Prut), drumul la Jijia la baciul Alexa și întoarcerea la Măgura, menținându-și hotărârea fermă de a nu o mărita pe Minodora cu feciorul dascălului Topor.',
+  'Acțiunea începe în satul de munte Măgura, de pe valea Tarcăului, unde Vitoria Lipan își așteaptă cu neliniște crescândă soțul, pe oierul Nechifor Lipan, plecat de peste două luni la Dorna să cumpere turme. Într-o noapte, un vis prevestitor — în care bărbatul îi apare călare, cu spatele întors, trecând spre asfințit o revărsare de ape — și semnele gospodăriei (cocoșul cântând cu pliscul spre poartă) îi adâncesc bănuiala că acesta a pierit. Munteanca cere sfat preotului Daniil Milieș (care îi scrie fiului ei, Gheorghiță, aflat la iernat cu mioarele la Cristești, pe Jijia, alături de baciul Alexa) și vrăjitoarei satului, baba Maranda, apoi începe un post negru de douăsprezece vineri.',
+  'După ce feciorul se întoarce acasă de sărbători, iar Boboteaza trece fără nicio veste, Vitoria și băiatul merg la Mănăstirea Bistrița (unde femeia se roagă la icoana Sfintei Ana și primește îndrumarea starețului Visarion) și la prefectul din Piatra, căruia îi reclamă dispariția. Convinsă că oierul a fost ucis, hotărăște să pornească ea însăși pe urmele lui. Pregătește totul cu rânduială: îi comandă tânărului un baltag nou pe care îl sfințește la biserică, o lasă pe Minodora la Mănăstirea Văratic sub supravegherea mătușii Melania (până la întoarcerea de la drum, ținând-o totodată departe de Ghiță Topor, fără intenția de a se călugări), încredințează casa argatului Mitrea, se împărtășește și vinde marfă (brânză, piei de miel, păpuși afumate) negustorului David pentru a strânge banii de călătorie.',
+  'Pe 10 martie, mama și fiul pornesc călare pe valea Bistriței, însoțiți până la Călugăreni de domnul David. Femeia reface itinerarul lui Nechifor întrebând din han în han: la Bicaz (hanul lui Donea), la Călugăreni, la Farcașa (unde îl întâlnesc pe subprefectul Anastase Balmez și poposesc la fierarul moș Pricop, care își amintește de popasul călărețului), apoi la Borca (unde participă la o cumătrie) și la Cruci (unde dau peste o nuntă). Ajunsă la Vatra Dornei, munteanca află de la un slujbaș neamț, din condica de vânzări, că în luna noiembrie Lipan a cumpărat 300 de oi de la Gheorghe Adamachi și Vasile Ursachi, apoi le-a revândut o sută altor doi munteni cunoscuți, plecând împreună cu ei la vale, pe râul Neagra.',
+  'Urmând poteca ciobanilor prin Broșteni și Borca, cei doi ajung în satul Sabasa (la crâșmarul Toma), unde află că trecuseră trei inși călări, apoi suie muntele Stânișoara (pe la Crucea Talienilor) și coboară la Suha, la hanul lui Iorgu Vasiliu și al soției sale, Maria. Aici descoperă că, după sosirea păstorilor, prin acea localitate au mai trecut doar doi stăpâni — gospodarii Calistrat Bogza și Ilie Cuțui, din valea Doi Meri —, care susțin că i-au plătit lui Nechifor partea sa pe munte și că acesta s-ar fi întors spre casă.',
+  'Înțelegând că omorul s-a petrecut între cele două așezări, Vitoria urzește împreună cu cucoana Maria o serie de iscodiri și îi cheamă pe cei doi la primărie, apoi revine la Sabasa. Căutând din poartă în poartă alături de domnul Toma, îl găsește în curtea unui gospodar pe Lupu, dulăul familiei, pripășit acolo din toamnă. La întoarcerea spre Suha, animalul, lăsat liber, îi conduce într-o râpă adâncă de lângă al doilea pod, unde mamă și fiu descoperă osemintele lui Lipan și ale calului său, femeia observând că țeasta soțului a fost spartă de baltag.',
+  'Flăcăul rămâne peste noapte să privegheze rămășițele în râpă, în timp ce văduva anunță autoritățile și îl cheamă pe subprefectul Anastase Balmez. După constatarea oficială și interogarea la Suha a lui Bogza și Cuțui (care își mențin minciuna), ea pregătește o înmormântare creștinească în cimitirul sătesc, poftindu-i atât pe subprefect și pe cucoana Maria, cât și pe cei doi gospodari din Doi Meri, împreună cu nevestele lor.',
+  'La praznicul de pomenire din casa domnului Toma, Vitoria îi cere lui Calistrat Bogza arma ca să o compare cu a lui Gheorghiță, i-o înmânează feciorului și reconstituie cu o precizie tulburătoare scena crimei: în timp ce Cuțui a grăbit călare pe pisc pentru a sta de pază, Bogza a mers pe jos în urma victimei, ducându-și calul de căpăstru, a lovit-o pe la spate și a prăvălit-o în prăpastie. Când femeia rostește cuvintele că „pe baltag e scris sânge”, ucigașul își pierde cumpătul, îl izbește cu pumnul pe tovarășul său și se năpustește afară asupra tânărului. Acesta se apără și îl pălește scurt în frunte cu muchea fierului, iar câinele Lupu se repede la beregata vinovatului. Ilie Cuțui se predă jandarmilor și mărturisește fapta, iar Bogza, aflat pe moarte, se spovedește preotului, recunoaște mobilul lăcomiei și îi cere iertare. După împlinirea dreptății, munteanca își orânduiește pașii următori: parastasele (de 3, 9 și 40 de zile), recuperarea turmei de la Ștefănești (Prut), drumul la Jijia la baciul Alexa și întoarcerea la Măgura, menținându-și hotărârea fermă de a nu o mărita pe Minodora cu feciorul dascălului Topor.',
 ];
 
 export const ACTION_STAGES: ActionStage[] = [
@@ -69,7 +69,7 @@ export const ACTION_STAGES: ActionStage[] = [
     place: 'Mănăstirea Văratic · Măgura Tarcăului',
     title: 'Rânduiala plecării',
     summary:
-      'O duce pe Minodora cu zestrea la mătușa Melania la Văratic (27 februarie) pentru adăpost temporar și ocrotire pe durata căutării (fără intenția de a se călugări), lasă vitele în grija argatului Mitrea, se împărtășește la 9 martie și vinde marfa negustorului David cu 38.000 de lei.',
+      'O încredințează pe Minodora cu zestrea mătușii Melania la Văratic (27 februarie) strict ca adăpost sigur pe durata absenței, fără gând de călugărie; lasă vitele în seama argatului Mitrea, se împărtășește la 9 martie și vinde marfa negustorului David cu 38.000 de lei.',
     keyDetail: 'Vineri, 10 martie, în zori, mama și fiul pornesc călare pe valea Bistriței.',
   },
   {
@@ -114,7 +114,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     id: 'vitoria',
     name: 'Vitoria Lipan',
-    category: 'Personaj principal · Protagonista',
+    category: 'Personaj principal · protagonista',
     roleSummary:
       'Munteancă din Măgura Tarcăului, soția lui Nechifor și mama Minodorei și a lui Gheorghiță. După dispariția soțului, devine păstrătoarea legilor nescrise ale muntelui și conducătoarea anchetei: cercetează cu răbdare din han în han, citește semnele și îi demască pe ucigași prin inteligență și stăpânire de sine.',
     keyMoment: 'La praznicul din Sabasa, reconstituie crima pas cu pas și îl provoacă pe Bogza să se dea de gol.',
@@ -122,7 +122,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     id: 'nechifor',
     name: 'Nechifor Lipan',
-    category: 'Personaj absent · Axul moral al familiei',
+    category: 'Personaj absent · axul moral al familiei',
     roleSummary:
       'Oier vrednic, mândru și priceput, respectat în satele de munte. Deși nu apare direct în prezentul acțiunii, întreaga căutare a Vitoriei și maturizarea lui Gheorghiță se construiesc în jurul amintirii, al dreptății și al înmormântării lui creștinești.',
     keyMoment: 'Plecarea la Vatra Dornei pentru 300 de oi și uciderea lui pe drumul dintre Sabasa și Suha.',
@@ -130,7 +130,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     id: 'gheorghita',
     name: 'Gheorghiță Lipan',
-    category: 'Personaj principal · Tânărul aflat în formare',
+    category: 'Personaj principal · tânărul aflat în formare',
     roleSummary:
       'Fiul Vitoriei și al lui Nechifor, chemat de la iernatul oilor de la Jijia ca să își însoțească mama. Trece de la flăcăul șovăitor și ascultător la bărbatul curajos care veghează osemintele tatălui și îndeplinește pedeapsa dreaptă cu baltagul.',
     keyMoment: 'Priveghiul de noapte în râpa de sub Crucea Talienilor și lovitura decisivă dată lui Bogza.',
@@ -138,16 +138,16 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     id: 'minodora',
     name: 'Minodora Lipan',
-    category: 'Personaj secundar · Reprezentanta generației noi',
+    category: 'Personaj secundar · reprezentanta generației noi',
     roleSummary:
-      'Fiica familiei Lipan, atrasă de noutățile de la oraș și de feciorul dascălului Topor. Prin conflictul cu mama ei, evidențiază contrastul dintre rânduiala veche a muntelui și ispitele modernizării; pe durata căutării lui Nechifor, este lăsată temporar la Mănăstirea Văratic în grija mătușii Melania (strict pentru ocrotire și adăpost sigur în absența mamei, fără intenția de a se călugări).',
+      'Fiica familiei Lipan, atrasă de noutățile de la oraș și de feciorul dascălului Topor. Prin dialogurile în contradictoriu cu mama ei, evidențiază contrastul dintre rânduiala veche a muntelui și ispitele modernizării.',
     keyMoment:
-      'Este adăpostită temporar cu zestrea la Mănăstirea Văratic, la mătușa Melania, pe durata căutării (ca măsură de protecție și morală, fără intenția de a se călugări).',
+      'Este lăsată temporar cu zestrea la mătușa Melania, la Mănăstirea Văratic, strict ca măsură de ocrotire cât durează cercetările, fără intenția de a se călugări.',
   },
   {
     id: 'bogza-cutui',
     name: 'Calistrat Bogza și Ilie Cuțui',
-    category: 'Personaje secundare · Antagoniștii',
+    category: 'Personaje secundare · antagoniștii',
     roleSummary:
       'Gospodari din valea Doi Meri (Suha), tovarăși de drum cu Nechifor de la Vatra Dornei. Mânați de lăcomie pentru turma de oi, îl trădează și îl ucid pe Nechifor la asfințit, apoi încearcă să își ascundă fapta prin minciuni și aroganță.',
     keyMoment: 'La praznic, Bogza își pierde cumpătul și își mărturisește crima înainte de a muri.',
@@ -155,7 +155,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     id: 'lupu',
     name: 'Câinele Lupu',
-    category: 'Ajutorul credincios · Simbol al loialității',
+    category: 'Ajutorul credincios · simbol al loialității',
     roleSummary:
       'Câinele ciobănesc al lui Nechifor, rămas credincios stăpânului și după moarte. Pripășit la un gospodar din Sabasa, o recunoaște pe Vitoria și devine călăuza fără de care osemintele nu ar fi fost găsite.',
     keyMoment: 'O duce pe Vitoria în râpă la oseminte și se repede la beregata lui Calistrat Bogza.',
@@ -163,7 +163,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     id: 'danila-maranda',
     name: 'Părintele Dănilă Milieș și Baba Maranda',
-    category: 'Personaje episodice · Reperele satului Măgura',
+    category: 'Personaje episodice · reperele satului Măgura',
     roleSummary:
       'Întruchipează cele două fețe ale lumii din Măgura: credința și rânduiala bisericească (părintele care scrie răvașul și sfințește baltagul) față în față cu superstiția și descântecele (vrăjitoarea satului).',
     keyMoment: 'Părintele o sfătuiește să meargă la autorități, iar Vitoria respinge poveștile babei Maranda.',
@@ -171,7 +171,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     id: 'balmez',
     name: 'Subprefectul Anastase Balmez',
-    category: 'Personaj secundar · Autoritatea statului',
+    category: 'Personaj secundar · autoritatea statului',
     roleSummary:
       'Funcționarul oficial trimis să cerceteze cazul. Deși sigur pe procedurile sale, este depășit de intuiția și tactica Vitoriei, care îl folosește abil pentru a-i aduce pe suspecți la praznic.',
     keyMoment: 'Ascultă provocarea Vitoriei legată de „martor” și participă la demascarea finală de la Sabasa.',
@@ -179,7 +179,7 @@ export const CHARACTER_PROFILES: CharacterProfile[] = [
   {
     id: 'aliatii-drumului',
     name: 'Negustorul David, Moș Pricop, Domnul Toma și Cucoana Maria',
-    category: 'Personaje secundare și episodice · Martorii și aliații',
+    category: 'Personaje secundare și episodice · martorii și aliații',
     roleSummary:
       'Oamenii de omenie întâlniți pe traseu: negustorul David îi cumpără marfa și o însoțește până la Călugăreni, fierarul moș Pricop și crâșmarul Toma confirmă trecerea lui Nechifor, iar cucoana Maria din Suha o ajută pe Vitoria să culeagă informații despre soțiile suspecților.',
     keyMoment: 'Mărturiile lor refac pas cu pas traseul lui Nechifor și pun capăt minciunilor lui Bogza și Cuțui.',
@@ -209,8 +209,8 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
     blocks: [
       {
         paragraphs: [
-          'Realismul este curentul literar apărut în secolul al XIX-lea, în opoziție cu idealizarea romantică, având ca principiu fundamental oglindirea veridică a realității sociale, economice și psihologice.',
-          'Într-o operă realistă, lumea ficțională este construită pe tiparul realității epocii și a locului, oferind cititorului iluzia vieții adevărate prin observație atentă, motivare cauzală a destinelor și absența intervențiilor fantastice neverosimile.',
+          'Realismul este curentul literar apărut în secolul al XIX-lea, în opoziție cu idealizarea romantică, având ca principiu fundamental oglindirea veridică a vieții sociale, economice și psihologice.',
+          'Într-o operă de acest tip, lumea ficțională este construită pe tiparul epocii și al locului, oferind cititorului iluzia autenticității prin observație atentă, motivare cauzală a destinelor și absența intervențiilor fantastice neverosimile.',
         ],
         bullets: [
           {
@@ -241,8 +241,8 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
     blocks: [
       {
         paragraphs: [
-          '„Baltagul” de Mihail Sadoveanu este adesea definit drept un roman tradițional, mitic și inițiatic, însă fundația sa este puternic ancorată în realism. Elementele realiste conferă textului impresia de viață adevărată și transformă cartea într-o veritabilă monografie a satului românesc de munte.',
-          'Încadrarea operei în curentul realist este demonstrată elocvent prin două argumente fundamentale:',
+          '„Baltagul” de Mihail Sadoveanu îmbină dimensiunea tradițională, mitică și inițiatică cu o temelie realistă solidă. Elementele concrete conferă textului impresia de viață autentică și transformă cartea într-o veritabilă monografie a satului românesc de munte.',
+          'Încadrarea operei în acest curent literar este demonstrată elocvent prin două argumente fundamentale:',
         ],
       },
       {
@@ -285,13 +285,13 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
     blocks: [
       {
         paragraphs: [
-          'Romanul „Baltagul” este alcătuit din 15 cap. numerotate, fără titluri individuale. Narațiunea urmează un fir predominant cronologic, de la toamna târzie până în primăvara anului următor, dar este completată de numeroase retrospecții (amintirile Vitoriei despre tinerețea alături de Nechifor, despre copiii pierduți și despre întâmplările din trecut).',
+          'Romanul „Baltagul” este alcătuit din 15 capitole numerotate, fără titluri individuale. Narațiunea urmează un fir predominant cronologic, de la toamna târzie până în primăvara anului următor, dar este completată de numeroase retrospecții (amintirile Vitoriei despre tinerețea alături de Nechifor, despre copiii pierduți și despre întâmplările din trecut).',
           'Din punct de vedere compozițional, acțiunea se organizează simetric în trei mari secvențe narative:',
         ],
         bullets: [
           {
             title: 'Partea I — cap. 1–7: Așteptarea și pregătirea',
-            text: 'Se desfășoară în Măgura Tarcăului (cu drumul pregătitor la Mănăstirea Bistrița, Piatra și Văratic). Vitoria trăiește zbuciumul întârzierii lui Nechifor, descifrează semnele și visele, cere sfat părintelui Daniil, babei Maranda și starețului Visarion, ține post negru douăsprezece vineri, își adăpostește temporar fiica la mătușa Melania la Văratic (fără intenția de a se călugări), lasă gospodăria în grija lui Mitrea, își vinde marfa și sfințește baltagul lui Gheorghiță.',
+            text: 'Se desfășoară în Măgura Tarcăului (cu drumul pregătitor la Mănăstirea Bistrița, Piatra și Văratic). Vitoria trăiește zbuciumul întârzierii lui Nechifor, descifrează semnele și visele, cere sfat părintelui Daniil, babei Maranda și starețului Visarion, ține post negru douăsprezece vineri, își adăpostește temporar fiica la mătușa Melania, la Văratic (spre ocrotire, fără gând de călugărie), lasă gospodăria în grija lui Mitrea, își vinde marfa și sfințește baltagul lui Gheorghiță.',
           },
           {
             title: 'Partea a II-a — cap. 8–12: Căutarea propriu-zisă',
@@ -325,7 +325,7 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
         ],
         quote: {
           text: '„Acuma, după ce a fost aflat, să veniți să fiți față când l-om pune în lăcașul de veci. [...] Vă poftesc și pe dumneavoastră, dacă nu vi-i cu supărare. Parcă așa nu vor fi subt ochii dumneavoastră?”',
-          source: 'cap. 13–14',
+          source: 'Cap. 13–14',
         },
       },
       {
@@ -336,7 +336,7 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
         ],
         quote: {
           text: '„Părinte... eu am pălit într-adevăr pe Nechifor Lipan... Mă duc și eu după Nechifor Lipan și trebuie să mă ierți.” · „— Dumnezeu să te ierte, îi zise Vitoria.”',
-          source: 'cap. 15',
+          source: 'Cap. 15',
         },
       },
     ],
@@ -349,13 +349,13 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
     blocks: [
       {
         paragraphs: [
-          'Romanul se remarcă printr-o construcție narativă complexă, care îmbină tradiția orală cu rigoarea unui roman modern.',
-          'Naratorul este extradiegetic (neimplicat în acțiune ca personaj), omniscient și omniprezent, relatând evenimentele la persoana a III-a („aveau”, „se chema”, „ea”, „îl”, „sa”).',
-          'Perspectiva narativă este predominant obiectivă, relatând faptele cu echilibru și sobrietate. Totuși, la o lectură atentă se deslușește o subtilă empatie față de drama Vitoriei și o admirație discretă pentru tăria ei: faptele sunt adesea filtrate prin conștiința și trăirile protagonistei, cititorul descoperind adevărul treptat, odată cu ea.',
+          'Romanul se remarcă printr-o construcție narativă complexă, care îmbină tradiția orală cu rigoarea unei opere moderne.',
+          'Naratorul este extradiegetic (neimplicat în acțiune ca personaj), omniscient și omniprezent, prezentând evenimentele la persoana a III-a („aveau”, „se chema”, „ea”, „îl”, „sa”).',
+          'Perspectiva este predominant obiectivă, relatând faptele cu echilibru și sobrietate. Totuși, la o lectură atentă se deslușește o subtilă empatie față de drama Vitoriei și o admirație discretă pentru tăria ei: întâmplările sunt adesea filtrate prin conștiința și trăirile protagonistei, cititorul descoperind adevărul treptat, odată cu ea.',
         ],
         quote: {
           text: '„Cu grabă, dar fără lacrimi, femeia făcu cea dintâi rânduială... Flăcăul plângea ca un copil mic, cu ochii mititei și buzele răsfrânte.”',
-          source: 'cap. 13',
+          source: 'Cap. 13',
         },
       },
       {
@@ -420,7 +420,7 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
         ],
         quote: {
           text: '„Mâni dau făurului o bucată de fier să bată din el baltag și sfinția ta vei face un bine, să-l blagoslovești.”',
-          source: 'cap. 6',
+          source: 'Cap. 6',
         },
       },
     ],
@@ -452,7 +452,7 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
         ],
       },
       {
-        heading: 'Trăsătura morală dominantă: Inteligența nativă ascuțită, dublată de diplomație și viclenie tactică',
+        heading: 'Trăsătura morală dominantă: inteligența nativă ascuțită, dublată de diplomație și viclenie tactică',
         paragraphs: [
           'Individualizantă pentru Vitoria Lipan este inteligența ei practică, pătrunzătoare, completată de arta disimulării și de o strategie psihologică impecabilă. Două momente comentate din roman pun în lumină această trăsătură:',
         ],
@@ -468,7 +468,7 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
         ],
         quote: {
           text: '„Gheorghiță, vorbi cu mirare femeia, mi se pare că pe baltag e scris sânge și acesta-i omul care a lovit pe tatu-tău.”',
-          source: 'cap. 15',
+          source: 'Cap. 15',
         },
       },
     ],
@@ -513,7 +513,7 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
         ],
         quote: {
           text: '„În închipuirea ei, bănuiala care intrase într-însa era un vierme neadormit. Se desfăcuse încet-încet de lume și intrase oarecum în sine. [...] Ea însă se socotea moartă, ca și omul ei care nu era lângă dânsa.”',
-          source: 'cap. 5',
+          source: 'Cap. 5',
         },
       },
       {
@@ -601,7 +601,7 @@ export const ANALYSIS_SECTIONS: Record<AnalysisSubId, AnalysisSectionData> = {
           },
           {
             title: 'Proverbe și înțelepciune gnomică',
-            text: 'Personajele se exprimă concis, sentențios, prin zicători cu valoare de adevăr general: „Nimene nu poate sări peste umbra lui”, „Cel ce spune multe știe putine”, „Cine nu cearcă, nu izbândește”.',
+            text: 'Personajele se exprimă concis, sentențios, prin zicători cu valoare de adevăr general: „Nimene nu poate sări peste umbra lui”, „Cel ce spune multe știe puține”, „Cine nu cearcă, nu izbândește”.',
           },
           {
             title: 'Mărcile oralității',

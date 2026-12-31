@@ -535,20 +535,20 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       {examPhase === 'READY' && (
         <section
           aria-label="Reguli de desfășurare în Mod examen"
-          className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/30 dark:bg-[#12151E] dark:border-[#60A5FA]/30 p-5 sm:p-8 space-y-6"
+          className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/30 dark:bg-[#12151E] dark:border-[#60A5FA]/30 p-4 sm:p-6 space-y-4"
         >
-          <div className="space-y-3.5 max-w-2xl mx-auto">
-            <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#1D4ED8] dark:text-[#60A5FA]">
+          <div className="space-y-2 max-w-2xl mx-auto">
+            <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
               <BookOpenCheck className="w-4 h-4 shrink-0" />
               <span>Mod examen cronometrat</span>
             </div>
-            <h2 className="heading-section font-bold text-[#1C1917] dark:text-[#F6F1E7] text-center">
+            <h2 className="heading-section font-bold text-[#1C1917] dark:text-[#F6F1E7] text-center pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
               Reguli de desfășurare
             </h2>
 
             {/* Exam Mode Rules replacing the previous conditions text */}
-            <div className="rounded-xl bg-[#F3EDE0]/85 border border-[#1C1917]/10 dark:bg-[#0E1119] dark:border-white/10 p-4 sm:p-5 space-y-2 text-sm sm:text-base text-[#292524] dark:text-[#DDD6C8]">
-              <ul className="list-disc pl-5 space-y-2 leading-[1.6] text-justify">
+            <div className="rounded-xl bg-[#F3EDE0]/85 border border-[#1C1917]/10 dark:bg-[#0E1119] dark:border-white/10 p-4 space-y-2 text-sm sm:text-base text-[#292524] dark:text-[#DDD6C8]">
+              <ul className="list-disc pl-5 space-y-1.5 leading-[1.6] text-justify">
                 <li>
                   La fiecare item bifați <strong>1 sau maximum 2 variante corecte</strong>. Rezultatul și justificările se afișează exclusiv după finalizare.
                 </li>
@@ -568,7 +568,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           {/* Calculated Metrics Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/10 p-4 space-y-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3B0] block">
+              <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
                 Structură test
               </span>
               <span className="font-mono-num text-xl font-bold text-[#1C1917] dark:text-[#F6F1E7] block">
@@ -580,7 +580,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             </div>
 
             <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/10 p-4 space-y-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3B0] block">
+              <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
                 Volum de text
               </span>
               <span className="font-mono-num text-xl font-bold text-[#1C1917] dark:text-[#F6F1E7] block">
@@ -592,8 +592,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             </div>
 
             <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/10 p-4 space-y-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#57534E] dark:text-[#9CA3B0] block">
-                Citire + Gândire
+              <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
+                Citire și gândire
               </span>
               <span className="font-mono-num text-base font-bold text-[#1E40AF] dark:text-[#93C5FD] block">
                 {timing.readingLabel} citire
@@ -604,7 +604,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             </div>
 
             <div className="rounded-xl bg-[#EFF6FF] border border-[#1D4ED8]/45 dark:bg-[#172033] dark:border-[#60A5FA]/45 p-4 space-y-1">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] dark:text-[#60A5FA] block">
+              <span className="text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA] block">
                 Timp total alocat
               </span>
               <span className="font-mono-num text-2xl font-extrabold text-[#1D4ED8] dark:text-[#93C5FD] block">
@@ -785,7 +785,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="text-center md:text-left">
-                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#1D4ED8] dark:text-[#60A5FA]">
+                <p className="text-sm font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
                   Punctaj total obținut
                 </p>
                 <div className="flex items-baseline justify-center md:justify-start gap-3 mt-2">
@@ -856,8 +856,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
           {/* Post-Score Detailed Review with Justifications & Novel Page Citations */}
           {showReview && (
-            <section aria-label="Răspunsuri corecte și justificări" className="space-y-3.5">
-              <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7]">
+            <section aria-label="Răspunsuri corecte și justificări" className="space-y-2.5">
+              <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
                 Verificarea răspunsurilor și sursele din roman
               </h3>
 

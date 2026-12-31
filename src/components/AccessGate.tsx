@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Eye, EyeOff, Lock, Moon, Sun } from 'lucide-react';
+import { Eye, EyeOff, Lock, Moon, Sun } from 'lucide-react';
 import type { ThemeMode } from '../App';
 import { SheepSymbol } from './NocturnalArt';
 
@@ -162,22 +162,8 @@ export const AccessGate: React.FC<AccessGateProps> = ({
 
   return (
     <main className="relative z-10 flex-1 w-full flex flex-col justify-between px-4 sm:px-8 py-6 md:py-8 max-w-4xl mx-auto">
-      {/* Top Bar: Theme switch (export link visible only in author editor preview) */}
+      {/* Top Bar: Theme switch */}
       <div className="flex items-center justify-end gap-2.5 pb-2">
-        {typeof window !== 'undefined' &&
-          (window.location.hostname.startsWith('ais-dev-') ||
-            window.location.hostname === 'localhost' ||
-            window.location.hostname === '127.0.0.1') && (
-            <a
-              href="./site_pentru_github.zip"
-              download="site_pentru_github.zip"
-              title="Descarcă versiunea actualizată pentru GitHub Pages"
-              className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-semibold bg-[#EFE8DA]/90 hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#44403C] dark:bg-[#13161E]/90 dark:hover:bg-[#1E2332] dark:border-[#60A5FA]/25 dark:text-[#D6CFC2] shadow-sm transition-colors"
-            >
-              <Download className="w-3.5 h-3.5 shrink-0 text-[#1D4ED8] dark:text-[#60A5FA]" />
-              <span>Actualizare GitHub (ZIP)</span>
-            </a>
-          )}
 
         <div
           role="group"
@@ -218,7 +204,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
       {/* Centered Access Card */}
       <div className="my-auto py-8 flex flex-col items-center">
         <div className="text-center mb-6">
-          <div className="inline-flex items-center gap-3 text-xs tracking-[0.22em] uppercase text-[#1D4ED8] dark:text-[#60A5FA] mb-2">
+          <div className="inline-flex items-center gap-3 text-xs tracking-[0.14em] text-[#1D4ED8] dark:text-[#60A5FA] mb-2">
             <span className="w-7 h-px bg-[#1D4ED8]/45 dark:bg-[#60A5FA]/50" aria-hidden="true" />
             <span>Mihail Sadoveanu</span>
             <span className="w-7 h-px bg-[#1D4ED8]/45 dark:bg-[#60A5FA]/50" aria-hidden="true" />
@@ -239,7 +225,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
           <div className="mt-3 flex items-center justify-center gap-2.5">
             <SheepSymbol className="w-6 h-4 shrink-0" />
             <p className="text-xs sm:text-sm font-semibold tracking-wide text-[#1E40AF] dark:text-[#93C5FD]">
-              roman realist, tradițional, per. interbelică: 1930
+              Roman realist, tradițional, per. interbelică: 1930
             </p>
             <SheepSymbol className="w-6 h-4 shrink-0" flipped />
           </div>
