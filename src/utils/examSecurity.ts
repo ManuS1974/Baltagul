@@ -10,11 +10,13 @@ export interface DynamicExamTiming {
   readingSeconds: number;
   thinkingSeconds: number;
   selectionSeconds: number;
+  reviewSeconds: number;
   rawTotalSeconds: number;
   totalMinutes: number;
   totalSeconds: number;
   readingLabel: string;
   thinkingAndActionLabel: string;
+  reviewLabel: string;
 }
 
 function countWords(text: string): number {
@@ -28,8 +30,8 @@ export function formatMinutesSecondsLabel(seconds: number): string {
   const mins = Math.floor(safe / 60);
   const secs = safe % 60;
   if (mins === 0) return `${secs} sec`;
-  if (secs === 0) return `${mins} min`;
-  return `${mins} min ${secs} sec`;
+  if (secs === 0) return `${mins} min.`;
+  return `${mins} min. ${secs} sec`;
 }
 
 export function formatClockMMSS(totalSeconds: number): string {
@@ -43,8 +45,9 @@ export function formatClockMMSS(totalSeconds: number): string {
  * Calculează dinamic durata rezonabilă a testului pe baza:
  * - volumului real de text (enunțuri + toate cele 5 variante de răspuns) la ~105 cuv./min
  * - timpului de gândire și analiză ponderat pe dificultate (Ușor 14s, Mediu 18s, Dificil 22s, +3s pt. 2 variante)
- * - timpului de reacție motorie pentru bifare și verificare (5s / item)
- * Garantează minimum 15 minute (peste pragul de 14 minute).
+ * - timpului de reacție motorie pentru bifare (5s / item)
+ * - timpului de revizuire și autocorectare (10s / item, ex. 3 min. pt. 18 itemi)
+ * Garantează minimum 15 min.
  */
 export function calculateDynamicExamTiming(questions: GeneratedQuestion[]): DynamicExamTiming {
   let totalWords = 0;
@@ -71,10 +74,12 @@ export function calculateDynamicExamTiming(questions: GeneratedQuestion[]): Dyna
 
   // Lectură atentă a întrebărilor și variantelor-capcană (~105 cuvinte/minut)
   const readingSeconds = Math.round((totalWords / 105) * 60);
-  // Reacție pentru bifare, derulare și verificare rapidă (5 secunde / item)
+  // Reacție pentru bifare și derulare (5 secunde / item)
   const selectionSeconds = questions.length * 5;
+  // Timp dedicat pentru revizuire și autocorectare (10 secunde / item)
+  const reviewSeconds = questions.length * 10;
 
-  const rawTotalSeconds = readingSeconds + thinkingSeconds + selectionSeconds;
+  const rawTotalSeconds = readingSeconds + thinkingSeconds + selectionSeconds + reviewSeconds;
   const totalMinutes = Math.max(15, Math.round(rawTotalSeconds / 60));
   const totalSeconds = totalMinutes * 60;
 
@@ -84,11 +89,13 @@ export function calculateDynamicExamTiming(questions: GeneratedQuestion[]): Dyna
     readingSeconds,
     thinkingSeconds,
     selectionSeconds,
+    reviewSeconds,
     rawTotalSeconds,
     totalMinutes,
     totalSeconds,
     readingLabel: formatMinutesSecondsLabel(readingSeconds),
     thinkingAndActionLabel: formatMinutesSecondsLabel(thinkingSeconds + selectionSeconds),
+    reviewLabel: formatMinutesSecondsLabel(reviewSeconds),
   };
 }
 

@@ -1,11 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowLeft,
-  BookOpenCheck,
   CheckCircle2,
-  Clock,
-  Eye,
   Lock,
   Play,
   RefreshCw,
@@ -182,7 +178,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const [finishReason, setFinishReason] = useState<FinishReason>(() =>
     initialExpired ? 'timeout' : 'manual'
   );
-  const [showReview, setShowReview] = useState<boolean>(initialExpired);
   const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
 
   const phaseRef = useRef<ExamPhase>(examPhase);
@@ -238,7 +233,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     setElapsedSecondsOnFinish(elapsed);
     setFinishReason(reason);
     setExamPhase('FINISHED');
-    setShowReview(true);
     setShowExitConfirm(false);
     clearPersistedActiveSession();
     releaseExamLock();
@@ -323,7 +317,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     const now = Date.now();
     setAnswers({});
     setTabWarnings(0);
-    setShowReview(false);
     setShowExitConfirm(false);
     setStartedAt(now);
     setRemainingSeconds(timing.totalSeconds);
@@ -349,21 +342,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     setStartedAt(null);
     setRemainingSeconds(freshTiming.totalSeconds);
     setTabWarnings(0);
-    setShowReview(false);
     setShowExitConfirm(false);
     setExamPhase('READY');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleBackClick = () => {
-    if (examPhase === 'RUNNING') {
-      setShowExitConfirm(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    clearPersistedActiveSession();
-    releaseExamLock();
-    onBackToLessons();
   };
 
   const handleForfeitAndExit = () => {
@@ -400,7 +381,13 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
     const fullCorrectCount = perQuestion.filter((r) => r.status === 'correct').length;
     const partialCount = perQuestion.filter((r) => r.status === 'partial').length;
-    const wrongCount = perQuestion.filter((r) => r.status === 'wrong').length;
+    const wrongAttemptedCount = perQuestion.filter(
+      (r) => r.status === 'wrong' && r.selectedOptionIds.length > 0
+    ).length;
+    const unansweredCount = perQuestion.filter(
+      (r) => r.status === 'wrong' && r.selectedOptionIds.length === 0
+    ).length;
+    const wrongCount = wrongAttemptedCount + unansweredCount;
 
     return {
       perQuestion,
@@ -410,6 +397,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       grade,
       fullCorrectCount,
       partialCount,
+      wrongAttemptedCount,
+      unansweredCount,
       wrongCount,
     };
   }, [examPhase, questions, answers]);
@@ -432,29 +421,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Action Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1C1917]/12 dark:border-white/10">
-        <button
-          type="button"
-          onClick={handleBackClick}
-          title={
-            examPhase === 'RUNNING'
-              ? 'Mod examen activ — apăsați pentru opțiuni'
-              : 'Înapoi la lecții'
-          }
-          className={`group inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
-            examPhase === 'RUNNING'
-              ? 'bg-[#EFE8DA]/65 border-dashed border-[#1D4ED8]/45 text-[#57534E] dark:bg-[#171B26]/70 dark:border-[#60A5FA]/35 dark:text-[#9CA3B0]'
-              : 'bg-[#EFE8DA] hover:bg-[#E5DEC9] border-[#1C1917]/12 text-[#1C1917] dark:bg-[#171B26] dark:hover:bg-[#1E2332] dark:border-white/12 dark:text-[#EAE4D7]'
-          }`}
-        >
-          {examPhase === 'RUNNING' ? (
-            <Lock className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
-          ) : (
-            <ArrowLeft className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA] group-hover:-translate-x-0.5 transition-transform shrink-0" />
-          )}
-          <span>Înapoi la lecții</span>
-        </button>
-
+      <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 pb-3 border-b border-[#1C1917]/12 dark:border-white/10">
         {examPhase !== 'RUNNING' ? (
           <button
             type="button"
@@ -472,69 +439,52 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         )}
       </div>
 
-      {/* Early Exit Confirmation Dialog during RUNNING */}
+      {/* Single Exit Confirmation Dialog during RUNNING */}
       {showExitConfirm && examPhase === 'RUNNING' && (
         <div
           role="alertdialog"
           aria-labelledby="exam-exit-warning-title"
-          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-4 sm:p-5 space-y-3 shadow-md"
+          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-md"
         >
-          <div className="flex items-start gap-3">
-            <ShieldAlert className="w-5 h-5 text-[#DC2626] dark:text-[#FCA5A5] shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p
-                id="exam-exit-warning-title"
-                className="text-sm sm:text-base font-bold text-[#991B1B] dark:text-[#FCA5A5]"
-              >
-                Mod examen activ — accesul la lecții este blocat!
-              </p>
-              <p className="text-sm text-[#7F1D1D] dark:text-[#FECACA]/90 leading-relaxed">
-                Nu puteți consulta lecțiile în timpul testului. Dacă ieșiți acum, testul se va încheia automat cu răspunsurile completate până în acest moment (sau puteți să îl predați acum pentru a vedea punctajul).
-              </p>
-            </div>
+          <div className="flex items-center gap-2.5">
+            <ShieldAlert className="w-5 h-5 text-[#DC2626] dark:text-[#FCA5A5] shrink-0" />
+            <p
+              id="exam-exit-warning-title"
+              className="text-sm sm:text-base font-bold text-[#991B1B] dark:text-[#FCA5A5]"
+            >
+              Renunți sau continui?
+            </p>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowExitConfirm(false)}
               className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-xs sm:text-sm font-bold transition-colors"
             >
-              Continuă testul
-            </button>
-            <button
-              type="button"
-              onClick={() => finishExam('forfeit')}
-              className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#1D4ED8]/40 text-[#1E40AF] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#60A5FA]/40 dark:text-[#93C5FD] text-xs sm:text-sm font-semibold transition-colors"
-            >
-              Predă testul și vezi punctajul
+              Continui
             </button>
             <button
               type="button"
               onClick={handleForfeitAndExit}
               className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#DC2626]/40 text-[#991B1B] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#F87171]/40 dark:text-[#FCA5A5] text-xs sm:text-sm font-semibold transition-colors"
             >
-              Încheie și revino la lecții
+              Renunț
             </button>
           </div>
         </div>
       )}
 
-      {/* PHASE 1: READY — Pre-exam screen showing rules first and dynamic parameters */}
+      {/* PHASE 1: READY — Pre-exam screen showing only TEST CRONOMETRAT, bulleted rules, and one compact metric card */}
       {examPhase === 'READY' && (
         <section
-          aria-label="Reguli de desfășurare în Mod examen"
+          aria-label="Test cronometrat"
           className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/30 dark:bg-[#12151E] dark:border-[#60A5FA]/30 p-4 sm:p-6 space-y-4"
         >
-          <div className="space-y-2 max-w-2xl mx-auto">
-            <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
-              <BookOpenCheck className="w-4 h-4 shrink-0" />
-              <span>Mod examen cronometrat</span>
-            </div>
-            <h2 className="heading-section font-bold text-[#1C1917] dark:text-[#F6F1E7] text-center pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
-              Reguli de desfășurare
-            </h2>
+          <div className="space-y-2.5 max-w-2xl mx-auto">
+            <p className="text-base font-bold text-center text-[#1D4ED8] dark:text-[#60A5FA] tracking-wide">
+              TEST CRONOMETRAT
+            </p>
 
-            {/* Exam Mode Rules replacing the previous conditions text */}
             <div className="rounded-xl bg-[#F3EDE0]/85 border border-[#1C1917]/10 dark:bg-[#0E1119] dark:border-white/10 p-4 space-y-2 text-sm sm:text-base text-[#292524] dark:text-[#DDD6C8]">
               <ul className="list-disc pl-5 space-y-1.5 leading-[1.6] text-justify">
                 <li>
@@ -544,64 +494,23 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   Din momentul pornirii, <strong>accesul la lecții și la paginile de studiu este blocat</strong> (inclusiv în alte taburi ale aceluiași browser și prin butonul „Înapoi”).
                 </li>
                 <li>
-                  Părăsirea ferestrei sau schimbarea tabului afișează un avertisment la prima abatere, iar la a doua abatere <strong>testul se predă automat</strong>.
+                  Părăsirea ferestrei sau schimbarea tabului afișează un avertisment la prima abatere, iar la a doua abatere <strong>testul se încheie automat</strong>.
                 </li>
                 <li>
-                  La expirarea celor <strong>{timing.totalMinutes} minute</strong>, testul se finalizează automat și calculează punctajul pentru răspunsurile bifate până la limită.
+                  La expirarea celor <strong>{timing.totalMinutes} min.</strong>, testul se finalizează automat și calculează punctajul pentru răspunsurile bifate până la limită.
                 </li>
               </ul>
             </div>
           </div>
 
-          {/* Calculated Metrics Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/10 p-4 space-y-1">
-              <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
-                Structură test
-              </span>
-              <span className="font-mono-num text-xl font-bold text-[#1C1917] dark:text-[#F6F1E7] block">
-                {timing.questionCount} itemi
-              </span>
-              <span className="text-xs text-[#44403C] dark:text-[#CFC8BA] block">
-                {easyCount} ușori · {mediumCount} medii · {hardCount} dificili
-              </span>
-            </div>
-
-            <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/10 p-4 space-y-1">
-              <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
-                Volum de text
-              </span>
-              <span className="font-mono-num text-xl font-bold text-[#1C1917] dark:text-[#F6F1E7] block">
-                {timing.totalWords} cuvinte
-              </span>
-              <span className="text-xs text-[#44403C] dark:text-[#CFC8BA] block">
-                Enunțuri + 90 variante de răspuns
-              </span>
-            </div>
-
-            <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/10 p-4 space-y-1">
-              <span className="text-xs font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
-                Citire și gândire
-              </span>
-              <span className="font-mono-num text-base font-bold text-[#1E40AF] dark:text-[#93C5FD] block">
-                {timing.readingLabel} citire
-              </span>
-              <span className="text-xs text-[#44403C] dark:text-[#CFC8BA] block">
-                + {timing.thinkingAndActionLabel} gândire și bifare
-              </span>
-            </div>
-
-            <div className="rounded-xl bg-[#EFF6FF] border border-[#1D4ED8]/45 dark:bg-[#172033] dark:border-[#60A5FA]/45 p-4 space-y-1">
-              <span className="text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA] block">
-                Timp total alocat
-              </span>
-              <span className="font-mono-num text-2xl font-extrabold text-[#1D4ED8] dark:text-[#93C5FD] block">
-                {timing.totalMinutes} minute
-              </span>
-              <span className="text-xs text-[#1E40AF] dark:text-[#BFDBFE] block">
-                Cronometru invers de la start
-              </span>
-            </div>
+          {/* Single 2-line card: item count + total time in min. */}
+          <div className="max-w-xs mx-auto rounded-xl bg-[#EFF6FF] border border-[#1D4ED8]/45 dark:bg-[#172033] dark:border-[#60A5FA]/45 p-4 text-center space-y-1">
+            <span className="font-mono-num text-xl font-bold text-[#1C1917] dark:text-[#F6F1E7] block">
+              {timing.questionCount} itemi
+            </span>
+            <span className="font-mono-num text-2xl font-extrabold text-[#1D4ED8] dark:text-[#93C5FD] block">
+              {timing.totalMinutes} min.
+            </span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
@@ -611,7 +520,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-base font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
             >
               <Play className="w-4 h-4 fill-current shrink-0" />
-              <span>Începe testul ({timing.totalMinutes} minute)</span>
+              <span>Începe testul ({timing.totalMinutes} min.)</span>
             </button>
           </div>
         </section>
@@ -639,7 +548,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               <Square className="w-3.5 h-3.5 fill-current" />
             </button>
 
-            {/* Timpul rămas - roșu în ultimele 3 minute */}
+            {/* Timpul rămas - roșu în ultimele 3 min. */}
             <span
               aria-live="polite"
               className={`font-mono-num font-bold text-base sm:text-lg tabular-nums leading-none ${
@@ -675,7 +584,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
           <div className="rounded-xl bg-[#FBF8F1] border border-[#1C1917]/12 dark:bg-[#12151E] dark:border-white/10 px-4 py-3 text-sm sm:text-base text-[#44403C] dark:text-[#CFC8BA]">
             <p className="leading-[1.65] text-justify">
-              Bifați <strong className="text-[#1C1917] dark:text-[#F6F1E7]">1 sau maximum 2 variante corecte</strong> la fiecare dintre cei 18 itemi ({timing.totalWords} cuvinte · {timing.totalMinutes} minute alocate).
+              Bifați <strong className="text-[#1C1917] dark:text-[#F6F1E7]">1 sau maximum 2 variante corecte</strong> la fiecare dintre cei 18 itemi ({timing.totalWords} cuvinte · {timing.totalMinutes} min. alocate).
             </p>
           </div>
 
@@ -741,16 +650,16 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               onClick={() => finishExam('manual')}
               className="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-sm sm:text-base font-semibold text-center transition-colors whitespace-nowrap shrink-0"
             >
-              Finalizează și calculează punctajul
+              Punctaj explicat
             </button>
           </div>
         </div>
       )}
 
-      {/* PHASE 3: FINISHED — Score FIRST, Reason Banner, Review revealed on request */}
+      {/* PHASE 3: FINISHED — Score FIRST, automatic Feedback with green correct answers */}
       {examPhase === 'FINISHED' && results && (
         <div className="space-y-6">
-          {finishReason !== 'manual' && (
+          {(finishReason === 'timeout' || finishReason === 'tab_switch') && (
             <div
               role="status"
               className="rounded-xl bg-[#FEF2F2] border border-[#DC2626]/45 text-[#991B1B] dark:bg-[#2F1519] dark:border-[#F87171]/45 dark:text-[#FCA5A5] px-4 py-3.5 text-sm sm:text-base font-medium flex items-start gap-3"
@@ -758,13 +667,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
               <p className="leading-relaxed text-justify">
                 {finishReason === 'timeout' &&
-                  `Timpul alocat (${timing.totalMinutes} minute) a expirat. Testul a fost predat automat cu răspunsurile bifate până la limită.`}
-                {finishReason === 'stopped' &&
-                  'Testul a fost oprit și evaluat pe baza răspunsurilor bifate până în acest moment.'}
+                  `Timpul alocat (${timing.totalMinutes} min.) a expirat. Testul a fost încheiat automat cu răspunsurile bifate până la limită.`}
                 {finishReason === 'tab_switch' &&
-                  'Testul a fost predat automat deoarece fereastra de examen a fost părăsită de două ori în timpul rezolvării.'}
-                {finishReason === 'forfeit' &&
-                  'Testul a fost încheiat anticipat din Mod examen și evaluat pe baza itemilor completați.'}
+                  'Testul a fost încheiat automat deoarece fereastra de examen a fost părăsită de două ori în timpul rezolvării.'}
               </p>
             </div>
           )}
@@ -790,21 +695,11 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3B0] mt-2 font-mono-num">
-                  Timp utilizat: {formatMinutesSecondsLabel(elapsedSecondsOnFinish)} din {timing.totalMinutes} min ({timing.totalWords} cuvinte) · 1 p din oficiu inclus în notă
+                  Timp utilizat: {formatMinutesSecondsLabel(elapsedSecondsOnFinish)} din {timing.totalMinutes} min. ({timing.totalWords} cuvinte) · 1 p din oficiu inclus în notă
                 </p>
               </div>
 
               <div className="flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowReview((v) => !v)}
-                  className="inline-flex items-center justify-center text-center gap-2 px-5 py-3 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-sm font-semibold transition-colors whitespace-nowrap"
-                >
-                  <Eye className="w-4 h-4 shrink-0" />
-                  <span>
-                    {showReview ? 'Ascunde feedback' : 'Vezi feedback'}
-                  </span>
-                </button>
                 <button
                   type="button"
                   onClick={handleRegenerateTest}
@@ -816,41 +711,43 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               </div>
             </div>
 
-            {/* Breakdown */}
+            {/* Breakdown in 3 separate cards (sum of the 3 Y values = 18) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#1C1917]/10 dark:border-white/10">
               <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#0E1118] dark:border-white/8 p-4 text-center">
-                <span className="text-sm text-[#57534E] dark:text-[#9CA3B0] block">
-                  Răspunsuri integrale
+                <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
+                  Item de 5p
                 </span>
                 <span className="font-mono-num text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 block">
-                  {results.fullCorrectCount} itemi
+                  {results.fullCorrectCount}/{results.fullCorrectCount}
                 </span>
               </div>
               <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#0E1118] dark:border-white/8 p-4 text-center">
-                <span className="text-sm text-[#57534E] dark:text-[#9CA3B0] block">
-                  Punctaj parțial
+                <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
+                  Item de 2,5p
                 </span>
                 <span className="font-mono-num text-xl font-bold text-[#1D4ED8] dark:text-[#60A5FA] mt-1 block">
-                  {results.partialCount} itemi
+                  {results.partialCount}/{results.partialCount}
                 </span>
               </div>
               <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#0E1118] dark:border-white/8 p-4 text-center">
-                <span className="text-sm text-[#57534E] dark:text-[#9CA3B0] block">
-                  Incorecte / Necompletate
+                <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
+                  Itemi incorecți
                 </span>
                 <span className="font-mono-num text-xl font-bold text-rose-700 dark:text-rose-400 mt-1 block">
-                  {results.wrongCount} itemi
+                  {results.wrongCount}/{results.wrongCount}
+                </span>
+                <span className="text-[11px] text-[#57534E] dark:text-[#9CA3B0] mt-0.5 block">
+                  {results.wrongAttemptedCount} greșiți · {results.unansweredCount} nefăcuți
                 </span>
               </div>
             </div>
           </section>
 
-          {/* Post-Score Detailed Review with Justifications & Novel Page Citations */}
-          {showReview && (
-            <section aria-label="Feedback" className="space-y-2.5">
-              <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
-                Feedback
-              </h3>
+          {/* Post-Score Detailed Feedback — always visible automatically on stop/finish/timeout */}
+          <section aria-label="Feedback" className="space-y-2.5">
+            <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
+              Feedback
+            </h3>
 
               {questions.map((q, qIdx) => {
                 const res = results.perQuestion[qIdx];
@@ -954,8 +851,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   </article>
                 );
               })}
-            </section>
-          )}
+          </section>
         </div>
       )}
     </div>

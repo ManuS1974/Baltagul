@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUp, BookOpen, Lock, Monitor, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, ArrowUp, BookOpen, Lock, Monitor, Moon, Sun } from 'lucide-react';
 import { AccessGate, hasStoredSessionAccess } from './components/AccessGate';
 import { CarpathianNightBackdrop, PastoralFlockFooter, SheepSymbol } from './components/NocturnalArt';
 import { OpeningView } from './components/OpeningView';
@@ -781,7 +781,12 @@ export default function App() {
             onOpenTerm={openDictionaryTerm}
             enabled={route.section !== 'dictionar' && !isExamActive}
           >
-            <main ref={mainRef} className={`flex-1 ${containerWidthClass} w-full mx-auto px-4 sm:px-8 py-3 sm:py-4 transition-all duration-200`}>
+            <main
+              ref={mainRef}
+              className={`flex-1 ${containerWidthClass} w-full mx-auto py-3 sm:py-4 transition-all duration-200 ${
+                showWorkIdentityHeader ? 'px-11 sm:px-14' : 'px-4 sm:px-8'
+              }`}
+            >
               {route.section === 'introducere' && <IntroducereSection />}
               {route.section === 'actiune' && <ActiuneSection />}
               {route.section === 'personaje' && <PersonajeSection />}
@@ -823,8 +828,47 @@ export default function App() {
         </div>
       )}
 
-      {/* Floating 'Sus' button on all scrolling pages — persists to the very bottom and never hides under the image */}
-      {route.section !== 'home' && (
+      {/* Floating vertical 'Spre lecții' (left) & 'Sus' (right) on the same row for Teste and Joacă — never cover text */}
+      {showWorkIdentityHeader && (
+        <>
+          <div className="fixed left-1 sm:left-2 top-1/2 -translate-y-1/2 z-[60] pointer-events-auto">
+            <button
+              type="button"
+              onClick={requestGoHome}
+              aria-label="Spre lecții"
+              title="Spre lecții"
+              className="inline-flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 rounded-lg bg-[#EFE8DA]/95 hover:bg-[#E5DEC9] text-[#1C1917] dark:bg-[#171B26]/95 dark:hover:bg-[#1E2332] dark:text-[#EAE4D7] border border-[#1D4ED8]/35 dark:border-[#60A5FA]/35 shadow-lg text-xs font-bold transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" strokeWidth={2.75} />
+              <span className="[writing-mode:vertical-rl] rotate-180 tracking-wide whitespace-nowrap">
+                Spre lecții
+              </span>
+            </button>
+          </div>
+
+          <div className="fixed right-1 sm:right-2 top-1/2 -translate-y-1/2 z-[60] pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+                document.body.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-label="Sus la butoanele de început"
+              title="Sus la butoanele de început"
+              className="inline-flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] border border-white/80 dark:border-[#0B0D12] shadow-lg text-xs font-bold transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+            >
+              <ArrowUp className="w-3.5 h-3.5 text-white dark:text-[#0B0D12] shrink-0" strokeWidth={3} />
+              <span className="[writing-mode:vertical-rl] tracking-wide whitespace-nowrap">
+                Sus
+              </span>
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* Floating 'Sus' button on all other scrolling pages — persists to the very bottom and never hides under the image */}
+      {route.section !== 'home' && !showWorkIdentityHeader && (
         <div className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-[60] pointer-events-auto">
           <button
             type="button"

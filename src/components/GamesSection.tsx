@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  Lock,
   RotateCcw,
   Sparkles,
   Volume2,
@@ -1721,14 +1720,6 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
 }) => {
   const [soundOn, setSoundOn] = useState<boolean>(true);
 
-  const handleBackClick = () => {
-    if (isGameRunning) {
-      onRequestExitWarning(true);
-      return;
-    }
-    onBackToLessons();
-  };
-
   const handleConfirmLeaveGame = () => {
     onRequestExitWarning(false);
     onGameRunningChange(false);
@@ -1744,67 +1735,36 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Action Strip inside Joacă: Înapoi la lecții */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={handleBackClick}
-          aria-disabled={isGameRunning}
-          title={
-            isGameRunning
-              ? 'Joc în desfășurare — apăsați pentru detalii'
-              : 'Înapoi la lecții'
-          }
-          className={`group inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
-            isGameRunning
-              ? 'bg-[#EFE8DA]/60 border-dashed border-[#1D4ED8]/45 text-[#6B645C] dark:bg-[#171B26]/60 dark:border-[#60A5FA]/35 dark:text-[#9CA3B0] cursor-not-allowed'
-              : 'bg-[#EFE8DA] hover:bg-[#E5DEC9] border-[#1C1917]/12 text-[#1C1917] dark:bg-[#171B26] dark:hover:bg-[#1E2332] dark:border-white/12 dark:text-[#EAE4D7]'
-          }`}
-        >
-          {isGameRunning ? (
-            <Lock className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
-          ) : (
-            <ArrowLeft className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA] group-hover:-translate-x-0.5 transition-transform shrink-0" />
-          )}
-          <span>Înapoi la lecții</span>
-        </button>
-      </div>
-
-      {/* Warning when trying to exit while a game is running */}
+      {/* Single warning when trying to exit while a game is running */}
       {showExitWarning && isGameRunning && (
         <div
           role="alertdialog"
           aria-labelledby="exit-game-warning-title"
-          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-4 sm:p-5 space-y-3 shadow-md"
+          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-md"
         >
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-[#DC2626] dark:text-[#FCA5A5] shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p
-                id="exit-game-warning-title"
-                className="text-sm sm:text-base font-bold text-[#991B1B] dark:text-[#FCA5A5]"
-              >
-                Un joc este în desfășurare!
-              </p>
-              <p className="text-sm text-[#7F1D1D] dark:text-[#FECACA]/90 leading-relaxed">
-                Revenirea la lecții acum va duce la pierderea punctajului obținut și la restartarea jocului de la început.
-              </p>
-            </div>
+          <div className="flex items-center gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-[#DC2626] dark:text-[#FCA5A5] shrink-0" />
+            <p
+              id="exit-game-warning-title"
+              className="text-sm sm:text-base font-bold text-[#991B1B] dark:text-[#FCA5A5]"
+            >
+              Renunți sau continui?
+            </p>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onRequestExitWarning(false)}
               className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-xs sm:text-sm font-bold transition-colors"
             >
-              Continuă jocul
+              Continui
             </button>
             <button
               type="button"
               onClick={handleConfirmLeaveGame}
               className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#DC2626]/40 text-[#991B1B] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#F87171]/40 dark:text-[#FCA5A5] text-xs sm:text-sm font-semibold transition-colors"
             >
-              Renunță și revino la lecții
+              Renunț
             </button>
           </div>
         </div>
