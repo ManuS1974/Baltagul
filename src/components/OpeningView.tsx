@@ -143,21 +143,31 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
         </div>
       </header>
 
-      {/* Main Section Buttons: Joacă top centered, 2 columns in middle, Analiză bottom centered with 2-column sub-buttons */}
+      {/* Main Section Buttons: Joacă & Teste top row, 2 balanced columns in middle, Analiză bottom centered with 2-column sub-buttons */}
       <section aria-label="Secțiuni principale" className="my-auto pb-2">
         <div className="max-w-lg mx-auto w-full flex flex-col gap-1.5 sm:gap-2">
-          {/* 1. Butonul Joacă sus centrat */}
-          <div className="w-full max-w-sm mx-auto">
+          {/* 1. Butoanele Joacă și Teste sus, alături */}
+          <div className="grid grid-cols-2 gap-1.5 w-full">
             <button
               type="button"
               onClick={() => onNavigate('jocuri')}
-              className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 px-3 py-1.5 flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+              className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
             >
               <span className="text-sm text-[#1D4ED8] dark:text-[#60A5FA]" aria-hidden="true">
                 ⚔️
               </span>
               <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
                 Joacă
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('teste-grila')}
+              className="group w-full rounded-md bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#1D4ED8]/35 hover:border-[#1D4ED8]/75 dark:bg-[#161A24] dark:hover:bg-[#1D2230] dark:border-[#60A5FA]/35 dark:hover:border-[#60A5FA]/75 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+            >
+              <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
+                Teste
               </span>
             </button>
           </div>
@@ -185,7 +195,10 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
                   Acțiune
                 </span>
               </button>
+            </div>
 
+            {/* Column 2 */}
+            <div className="flex flex-col gap-1.5">
               <button
                 type="button"
                 onClick={() => onNavigate('personaje')}
@@ -195,10 +208,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
                   Personaje
                 </span>
               </button>
-            </div>
 
-            {/* Column 2 */}
-            <div className="flex flex-col gap-1.5">
               <button
                 type="button"
                 onClick={() => onNavigate('opinii-critice')}
@@ -206,16 +216,6 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
               >
                 <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
                   Opinii critice
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('teste-grila')}
-                className="group w-full rounded-md bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#1D4ED8]/35 hover:border-[#1D4ED8]/75 dark:bg-[#161A24] dark:hover:bg-[#1D2230] dark:border-[#60A5FA]/35 dark:hover:border-[#60A5FA]/75 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
-              >
-                <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
-                  Teste
                 </span>
               </button>
             </div>

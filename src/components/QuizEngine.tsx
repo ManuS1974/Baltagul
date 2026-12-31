@@ -28,7 +28,7 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 const SESSION_KEY = 'baltagul_last_quiz_ids';
 
 type ExamPhase = 'READY' | 'RUNNING' | 'FINISHED';
-type FinishReason = 'manual' | 'timeout' | 'tab_switch' | 'forfeit';
+type FinishReason = 'manual' | 'timeout' | 'tab_switch' | 'forfeit' | 'stopped';
 
 interface PersistedExamSession {
   questions: GeneratedQuestion[];
@@ -182,7 +182,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const [finishReason, setFinishReason] = useState<FinishReason>(() =>
     initialExpired ? 'timeout' : 'manual'
   );
-  const [showReview, setShowReview] = useState<boolean>(false);
+  const [showReview, setShowReview] = useState<boolean>(initialExpired);
   const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
 
   const phaseRef = useRef<ExamPhase>(examPhase);
@@ -238,6 +238,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     setElapsedSecondsOnFinish(elapsed);
     setFinishReason(reason);
     setExamPhase('FINISHED');
+    setShowReview(true);
     setShowExitConfirm(false);
     clearPersistedActiveSession();
     releaseExamLock();
@@ -373,21 +374,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     onBackToLessons();
   };
 
-  const handleAbortTestToStart = () => {
-    clearPersistedActiveSession();
-    releaseExamLock();
-    phaseRef.current = 'READY';
-    setExamPhase('READY');
-    setStartedAt(null);
-    setAnswers({});
-    setRemainingSeconds(timing.totalSeconds);
-    setTabWarnings(0);
-    setShowReview(false);
-    setShowExitConfirm(false);
-    onExamActiveChange(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const toggleOption = (questionId: string, optionId: string) => {
     if (examPhase !== 'RUNNING') return;
     setAnswers((prev) => {
@@ -410,6 +396,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     const totalPoints = perQuestion.reduce((acc, r) => acc + r.earnedPoints, 0);
     const maxPoints = questions.length;
     const percentage = Math.round((totalPoints / maxPoints) * 100);
+    const grade = 1 + (totalPoints / maxPoints) * 9;
 
     const fullCorrectCount = perQuestion.filter((r) => r.status === 'correct').length;
     const partialCount = perQuestion.filter((r) => r.status === 'partial').length;
@@ -420,6 +407,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       totalPoints,
       maxPoints,
       percentage,
+      grade,
       fullCorrectCount,
       partialCount,
       wrongCount,
@@ -439,7 +427,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     [questions]
   );
 
-  const isUrgent = remainingSeconds <= 300;
+  const isUrgent = remainingSeconds <= 180;
 
   return (
     <div className="space-y-6">
@@ -640,18 +628,18 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 : 'bg-[#FBF8F1]/98 border-[#1D4ED8]/40 text-[#1C1917] dark:bg-[#12151E]/98 dark:border-[#60A5FA]/40 dark:text-[#F6F1E7]'
             }`}
           >
-            {/* Buton oprire test ca simbol în stânga */}
+            {/* Buton oprire test ca simbol în stânga — oprește și afișează punctaj, notă, bilanț și Feedback */}
             <button
               type="button"
-              onClick={handleAbortTestToStart}
-              title="Oprește testul"
+              onClick={() => finishExam('stopped')}
+              title="Oprește testul și afișează punctajul"
               aria-label="Oprește testul"
               className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#EFE8DA] hover:bg-[#DC2626] hover:text-white dark:bg-[#1C2130] dark:hover:bg-[#DC2626] dark:hover:text-white text-[#DC2626] dark:text-[#FCA5A5] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
             >
               <Square className="w-3.5 h-3.5 fill-current" />
             </button>
 
-            {/* Timpul rămas - roșu când mai sunt <= 5 minute */}
+            {/* Timpul rămas - roșu în ultimele 3 minute */}
             <span
               aria-live="polite"
               className={`font-mono-num font-bold text-base sm:text-lg tabular-nums leading-none ${
@@ -771,6 +759,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               <p className="leading-relaxed text-justify">
                 {finishReason === 'timeout' &&
                   `Timpul alocat (${timing.totalMinutes} minute) a expirat. Testul a fost predat automat cu răspunsurile bifate până la limită.`}
+                {finishReason === 'stopped' &&
+                  'Testul a fost oprit și evaluat pe baza răspunsurilor bifate până în acest moment.'}
                 {finishReason === 'tab_switch' &&
                   'Testul a fost predat automat deoarece fereastra de examen a fost părăsită de două ori în timpul rezolvării.'}
                 {finishReason === 'forfeit' &&
@@ -780,24 +770,27 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           )}
 
           <section
-            aria-label="Rezultatul final"
+            aria-label="Bilanț și rezultat final"
             className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/40 dark:bg-[#13161E] dark:border-[#60A5FA]/40 p-6 sm:p-8 space-y-6"
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="text-center md:text-left">
                 <p className="text-sm font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
-                  Punctaj total obținut
+                  Bilanț · Punctaj și notă
                 </p>
-                <div className="flex items-baseline justify-center md:justify-start gap-3 mt-2">
+                <div className="flex flex-wrap items-baseline justify-center md:justify-start gap-x-4 gap-y-1 mt-2">
                   <span className="font-mono-num text-4xl sm:text-5xl font-bold text-[#1C1917] dark:text-[#F6F1E7]">
                     {results.totalPoints.toFixed(2).replace(/\.00$/, '')}
                   </span>
                   <span className="font-mono-num text-xl font-medium text-[#57534E] dark:text-[#9CA3B0]">
                     / {results.maxPoints} puncte ({results.percentage}%)
                   </span>
+                  <span className="font-mono-num text-2xl sm:text-3xl font-extrabold text-[#1D4ED8] dark:text-[#60A5FA]">
+                    Notă: {results.grade.toFixed(2).replace('.', ',')}
+                  </span>
                 </div>
                 <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3B0] mt-2 font-mono-num">
-                  Timp utilizat: {formatMinutesSecondsLabel(elapsedSecondsOnFinish)} din {timing.totalMinutes} min ({timing.totalWords} cuvinte)
+                  Timp utilizat: {formatMinutesSecondsLabel(elapsedSecondsOnFinish)} din {timing.totalMinutes} min ({timing.totalWords} cuvinte) · 1 p din oficiu inclus în notă
                 </p>
               </div>
 
@@ -809,9 +802,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 >
                   <Eye className="w-4 h-4 shrink-0" />
                   <span>
-                    {showReview
-                      ? 'Ascunde răspunsurile și justificările'
-                      : 'Vezi răspunsurile corecte și justificările'}
+                    {showReview ? 'Ascunde feedback' : 'Vezi feedback'}
                   </span>
                 </button>
                 <button
@@ -856,9 +847,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
           {/* Post-Score Detailed Review with Justifications & Novel Page Citations */}
           {showReview && (
-            <section aria-label="Răspunsuri corecte și justificări" className="space-y-2.5">
+            <section aria-label="Feedback" className="space-y-2.5">
               <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
-                Verificarea răspunsurilor și sursele din roman
+                Feedback
               </h3>
 
               {questions.map((q, qIdx) => {
@@ -957,7 +948,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                         {q.justification}
                       </p>
                       <p className="text-sm font-mono-num font-semibold text-justify text-[#1E40AF] dark:text-[#60A5FA]">
-                        Sursă de verificare în roman: {q.source}
+                        {q.source}
                       </p>
                     </div>
                   </article>

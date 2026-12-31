@@ -39,12 +39,11 @@ const VALID_MAIN_SECTIONS: MainSectionId[] = [
 const SECTION_NAV_COL_1: { id: MainSectionId; label: string }[] = [
   { id: 'introducere', label: 'Introducere' },
   { id: 'actiune', label: 'Acțiune' },
-  { id: 'personaje', label: 'Personaje' },
 ];
 
 const SECTION_NAV_COL_2: { id: MainSectionId; label: string }[] = [
+  { id: 'personaje', label: 'Personaje' },
   { id: 'opinii-critice', label: 'Opinii critice' },
-  { id: 'teste-grila', label: 'Teste' },
 ];
 
 const VALID_SUB_IDS = new Set<AnalysisSubId>(ANALYSIS_SUB_BUTTONS.map((s) => s.id));
@@ -624,19 +623,19 @@ export default function App() {
             </div>
           </header>
 
-          {/* Main Navigation: Joacă top centered, 2 columns in middle, Analiză bottom centered with 2-column sub-buttons */}
+          {/* Main Navigation: Joacă & Teste top row, 2 balanced columns in middle, Analiză bottom centered with 2-column sub-buttons */}
           {showMainNavButtons && (
             <nav
               aria-label="Navigare secțiuni principale"
               className={`${containerWidthClass} w-full mx-auto px-4 sm:px-8 pt-2 sm:pt-3 pb-1`}
             >
               <div className="max-w-lg mx-auto w-full flex flex-col gap-1.5 sm:gap-2">
-                {/* 1. Butonul Joacă sus centrat */}
-                <div className="w-full max-w-sm mx-auto">
+                {/* 1. Butoanele Joacă și Teste sus, alături */}
+                <div className="grid grid-cols-2 gap-1.5 w-full">
                   <button
                     type="button"
                     onClick={() => navigate('jocuri')}
-                    className={`group w-full rounded-md px-3 py-1.5 text-xs sm:text-sm font-bold text-center flex items-center justify-center gap-1.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+                    className={`group w-full rounded-md px-2.5 py-1.5 text-xs sm:text-sm font-bold text-center flex items-center justify-center gap-1.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                       route.section === 'jocuri'
                         ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
                         : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
@@ -647,9 +646,21 @@ export default function App() {
                     </span>
                     <span>Joacă</span>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate('teste-grila')}
+                    className={`group w-full rounded-md px-2.5 py-1.5 text-xs sm:text-sm font-bold text-center flex items-center justify-center border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
+                      route.section === 'teste-grila'
+                        ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
+                        : 'bg-[#EFF6FF] hover:bg-[#DBEAFE] border-[#1D4ED8]/35 hover:border-[#1D4ED8]/75 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#161A24] dark:hover:bg-[#1D2230] dark:border-[#60A5FA]/35 dark:hover:border-[#60A5FA]/75 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
+                    }`}
+                  >
+                    <span>Teste</span>
+                  </button>
                 </div>
 
-                {/* 2. Cele 2 coloane cu celelalte 6 butoane principale */}
+                {/* 2. Cele 2 coloane cu celelalte butoane principale */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 items-start w-full">
                   <div className="flex flex-col gap-1.5">
                     {SECTION_NAV_COL_1.map((item) => {
