@@ -1,8 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
   RotateCcw,
   Sparkles,
   Volume2,
@@ -238,8 +235,10 @@ const BaltagDodgeGame: React.FC<{
   const [renderState, setRenderState] = useState<DodgeState>(() => createInitialDodgeState());
 
   const stateRef = useRef<DodgeState>(createInitialDodgeState());
-  const keysRef = useRef<{ left: boolean; right: boolean }>({ left: false, right: false });
-  const pointerDirRef = useRef<-1 | 0 | 1>(0);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const isDraggingRef = useRef<boolean>(false);
+  const dragPointerIdRef = useRef<number | null>(null);
+  const dragOffsetXRef = useRef<number>(0);
   const soundRef = useRef<boolean>(soundOn);
   const phaseRef = useRef(phase);
 
@@ -256,8 +255,21 @@ const BaltagDodgeGame: React.FC<{
     return () => onRunningChange(false);
   }, [onRunningChange]);
 
+  const stopDragging = useCallback((pointerId?: number) => {
+    if (
+      pointerId !== undefined &&
+      dragPointerIdRef.current !== null &&
+      pointerId !== dragPointerIdRef.current
+    ) {
+      return;
+    }
+    isDraggingRef.current = false;
+    dragPointerIdRef.current = null;
+  }, []);
+
   const finishRound = useCallback(
     (finalScore: number) => {
+      stopDragging();
       setPhase('ROUND_SUMMARY');
       setBestScore((prev) => {
         if (prev === null || finalScore > prev) {
@@ -268,14 +280,13 @@ const BaltagDodgeGame: React.FC<{
       });
       playTone(soundRef.current, 330, 0.22, 'triangle', 0.09);
     },
-    []
+    [stopDragging]
   );
 
   const startGame = () => {
     const fresh = createInitialDodgeState();
     stateRef.current = fresh;
-    keysRef.current = { left: false, right: false };
-    pointerDirRef.current = 0;
+    stopDragging();
     setRenderState({ ...fresh });
     setHud({
       score: 0,
@@ -283,37 +294,24 @@ const BaltagDodgeGame: React.FC<{
       elapsed: 0,
       dodges: 0,
     });
-    setStatusMessage('Mișcă ciobanul cu săgețile ← → sau cu butoanele Stânga / Dreapta!');
+    setStatusMessage('Pune cursorul sau degetul pe cioban și glisează stânga-dreapta!');
     setPhase('PLAYING');
     playTone(soundRef.current, 493.88, 0.12, 'triangle', 0.08);
   };
 
-  // Keyboard listeners
+  // Stop dragging immediately if pointer is released anywhere or window loses focus
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (phaseRef.current !== 'PLAYING') return;
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        e.preventDefault();
-        keysRef.current.left = true;
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        e.preventDefault();
-        keysRef.current.right = true;
-      }
-    };
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        keysRef.current.left = false;
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        keysRef.current.right = false;
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
+    const onGlobalPointerUp = (e: PointerEvent) => stopDragging(e.pointerId);
+    const onWindowBlur = () => stopDragging();
+    window.addEventListener('pointerup', onGlobalPointerUp);
+    window.addEventListener('pointercancel', onGlobalPointerUp);
+    window.addEventListener('blur', onWindowBlur);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('pointerup', onGlobalPointerUp);
+      window.removeEventListener('pointercancel', onGlobalPointerUp);
+      window.removeEventListener('blur', onWindowBlur);
     };
-  }, []);
+  }, [stopDragging]);
 
   // Main animation loop
   useEffect(() => {
@@ -331,7 +329,7 @@ const BaltagDodgeGame: React.FC<{
       st.elapsed += dt;
       if (st.invulnTimer > 0) st.invulnTimer = Math.max(0, st.invulnTimer - dt);
 
-      // Move shepherd (frozen briefly while headless stun plays!)
+      // Headless stun physics (shepherd moves strictly via active drag on the shepherd figure)
       if (st.headlessTimer > 0) {
         st.headlessTimer = Math.max(0, st.headlessTimer - dt);
         st.headPopX += st.headPopVx * dt;
@@ -340,18 +338,6 @@ const BaltagDodgeGame: React.FC<{
         if (st.headPopY > GROUND_Y - 12) {
           st.headPopY = GROUND_Y - 12;
           st.headPopVy = -Math.abs(st.headPopVy) * 0.45;
-        }
-      } else {
-        let dir = 0;
-        if (keysRef.current.left || pointerDirRef.current === -1) dir -= 1;
-        if (keysRef.current.right || pointerDirRef.current === 1) dir += 1;
-        if (dir !== 0) {
-          st.shepherdFacing = dir < 0 ? -1 : 1;
-          const moveSpeed = 300;
-          st.shepherdX = Math.max(
-            34,
-            Math.min(DODGE_WIDTH - 34, st.shepherdX + dir * moveSpeed * dt)
-          );
         }
       }
 
@@ -465,15 +451,63 @@ const BaltagDodgeGame: React.FC<{
     return () => window.cancelAnimationFrame(rafId);
   }, [phase, finishRound]);
 
-  const handleArenaPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (phase !== 'PLAYING') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = ((e.clientX - rect.left) / rect.width) * DODGE_WIDTH;
-    pointerDirRef.current = clickX < stateRef.current.shepherdX ? -1 : 1;
+  const clientToArena = (clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    return {
+      x: ((clientX - rect.left) / rect.width) * DODGE_WIDTH,
+      y: ((clientY - rect.top) / rect.height) * DODGE_HEIGHT,
+    };
   };
 
-  const stopPointerMove = () => {
-    pointerDirRef.current = 0;
+  const handleArenaPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (phaseRef.current !== 'PLAYING') return;
+    const st = stateRef.current;
+    if (st.headlessTimer > 0) return;
+
+    const pt = clientToArena(e.clientX, e.clientY);
+    if (!pt) return;
+
+    // Allow dragging ONLY when the cursor/finger starts directly on the shepherd
+    const onShepherdX = Math.abs(pt.x - st.shepherdX) <= 44;
+    const onShepherdY = pt.y >= GROUND_Y - 94 && pt.y <= GROUND_Y + 20;
+    if (!onShepherdX || !onShepherdY) return;
+
+    e.preventDefault();
+    isDraggingRef.current = true;
+    dragPointerIdRef.current = e.pointerId;
+    dragOffsetXRef.current = st.shepherdX - pt.x;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture unavailable
+    }
+  };
+
+  const handleArenaPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!isDraggingRef.current || phaseRef.current !== 'PLAYING') return;
+    if (dragPointerIdRef.current !== null && e.pointerId !== dragPointerIdRef.current) return;
+
+    const st = stateRef.current;
+    if (st.headlessTimer > 0) {
+      stopDragging(e.pointerId);
+      return;
+    }
+
+    const pt = clientToArena(e.clientX, e.clientY);
+    if (!pt) return;
+
+    const targetX = Math.max(34, Math.min(DODGE_WIDTH - 34, pt.x + dragOffsetXRef.current));
+    const delta = targetX - st.shepherdX;
+    if (delta < -0.5) st.shepherdFacing = -1;
+    else if (delta > 0.5) st.shepherdFacing = 1;
+    st.shepherdX = targetX;
+  };
+
+  const handleArenaPointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    stopDragging(e.pointerId);
   };
 
   const st = renderState;
@@ -490,19 +524,12 @@ const BaltagDodgeGame: React.FC<{
           <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
-              Ferește ciobanul din stânga în dreapta pe pășune (cu tastele săgeți{' '}
-              <kbd className="px-1.5 py-0.5 rounded bg-[#EFE8DA] dark:bg-[#1E2332] text-xs font-bold">
-                ←
-              </kbd>{' '}
-              <kbd className="px-1.5 py-0.5 rounded bg-[#EFE8DA] dark:bg-[#1E2332] text-xs font-bold">
-                →
-              </kbd>
-              , tastele A/D, butoanele de sub teren sau atingând stânga/dreapta pe ecran) din calea baltagului flotant. Dacă baltagul îl lovește, ciobanul își pierde capul cu tot cu căciulă și pierde 1 viață din 5!
+              Ferește ciobanul din calea baltagului flotant glisând direct cu cursorul sau cu degetul pus pe el; mișcarea se oprește imediat ce ridici mâna. Dacă baltagul îl lovește, ciobanul își pierde capul cu tot cu căciulă și pierde 1 viață din 5!
             </p>
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
-              Primești <strong>+10 puncte</strong> pentru fiecare secundă de supraviețuire și{' '}
-              <strong>+25 puncte bonus</strong> de fiecare dată când baltagul coboară și îl ratează la mustață.
+              Primești <strong>+10 p</strong> pentru fiecare secundă de supraviețuire și{' '}
+              <strong>+25 p bonus</strong> de fiecare dată când baltagul coboară și îl ratează la mustață.
             </p>
           </div>
         </div>
@@ -514,7 +541,7 @@ const BaltagDodgeGame: React.FC<{
             Vieți: {hud.lives}/{MAX_DODGE_LIVES}
           </span>
           <span className="text-[#57534E] dark:text-[#A9B0BE]">
-            Record: {bestScore !== null ? `${bestScore} pct` : '—'}
+            Record: {bestScore !== null ? `${bestScore} p` : '—'}
           </span>
         </div>
       </div>
@@ -574,12 +601,13 @@ const BaltagDodgeGame: React.FC<{
           {/* Interactive SVG Arena */}
           <div className="rounded-xl overflow-hidden border border-[#1D4ED8]/35 dark:border-[#60A5FA]/30 bg-gradient-to-b from-[#E7EEF7] via-[#F4EFE3] to-[#C8DEC4] dark:from-[#0C1222] dark:via-[#121A2E] dark:to-[#183324] shadow-inner select-none">
             <svg
+              ref={svgRef}
               viewBox={`0 0 ${DODGE_WIDTH} ${DODGE_HEIGHT}`}
-              className="w-full h-auto block touch-none cursor-pointer"
+              className="w-full h-auto block touch-none select-none"
               onPointerDown={handleArenaPointerDown}
-              onPointerUp={stopPointerMove}
-              onPointerLeave={stopPointerMove}
-              onPointerCancel={stopPointerMove}
+              onPointerMove={handleArenaPointerMove}
+              onPointerUp={handleArenaPointerUp}
+              onPointerCancel={handleArenaPointerUp}
               role="img"
               aria-label="Teren de joc: ciobanul ferește baltagul flotant"
             >
@@ -609,10 +637,11 @@ const BaltagDodgeGame: React.FC<{
                 strokeWidth="2"
               />
 
-              {/* Shepherd Character */}
+              {/* Shepherd Character — drag directly on shepherd to move left/right */}
               <g
                 transform={`translate(${st.shepherdX}, ${GROUND_Y})`}
                 opacity={isBlinking ? 0.6 : 1}
+                className="cursor-grab active:cursor-grabbing"
               >
                 {/* Boots */}
                 <ellipse cx="-8" cy="-3" rx="6" ry="3.5" fill="#1C1917" />
@@ -720,35 +749,6 @@ const BaltagDodgeGame: React.FC<{
             </svg>
           </div>
 
-          {/* Touch & Mouse Movement Buttons */}
-          <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
-            <button
-              type="button"
-              onPointerDown={() => {
-                pointerDirRef.current = -1;
-              }}
-              onPointerUp={stopPointerMove}
-              onPointerLeave={stopPointerMove}
-              onPointerCancel={stopPointerMove}
-              className="h-12 rounded-xl bg-[#EFE8DA] active:bg-[#1D4ED8] active:text-[#FBF8F1] hover:bg-[#E5DEC9] border border-[#1C1917]/15 dark:bg-[#171B26] dark:active:bg-[#60A5FA] dark:active:text-[#0B0D12] dark:hover:bg-[#1E2332] dark:border-white/15 font-bold text-base inline-flex items-center justify-center gap-2 select-none transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              <span>Stânga</span>
-            </button>
-            <button
-              type="button"
-              onPointerDown={() => {
-                pointerDirRef.current = 1;
-              }}
-              onPointerUp={stopPointerMove}
-              onPointerLeave={stopPointerMove}
-              onPointerCancel={stopPointerMove}
-              className="h-12 rounded-xl bg-[#EFE8DA] active:bg-[#1D4ED8] active:text-[#FBF8F1] hover:bg-[#E5DEC9] border border-[#1C1917]/15 dark:bg-[#171B26] dark:active:bg-[#60A5FA] dark:active:text-[#0B0D12] dark:hover:bg-[#1E2332] dark:border-white/15 font-bold text-base inline-flex items-center justify-center gap-2 select-none transition-colors"
-            >
-              <span>Dreapta</span>
-              <ArrowRight className="w-5 h-5" />
-            </button>
-          </div>
         </div>
       )}
 
@@ -759,10 +759,10 @@ const BaltagDodgeGame: React.FC<{
             Căciula a căzut, dar ciobanul nu se lasă!
           </h3>
           <p className="text-base leading-[1.7] text-[#292524] dark:text-[#DDD6C8]">
-            Ai obținut <strong className="text-[#1D4ED8] dark:text-[#93C5FD] tabular-nums">{hud.score} puncte</strong>{' '}
+            Ai obținut <strong className="text-[#1D4ED8] dark:text-[#93C5FD] tabular-nums">{hud.score} p</strong>{' '}
             (ai rezistat <strong>{hud.elapsed} secunde</strong> și ai evitat de{' '}
             <strong>{hud.dodges} ori</strong> baltagul)
-            {bestScore !== null ? ` · Record personal: ${bestScore} puncte.` : '.'}
+            {bestScore !== null ? ` · Record personal: ${bestScore} p.` : '.'}
           </p>
           <button
             type="button"
@@ -790,7 +790,7 @@ interface MeadowSlot {
 }
 
 const MEADOW_SLOTS_COUNT = 12;
-const HERD_ROUND_SECONDS = 35;
+const HERD_ROUND_SECONDS = 60;
 
 const MeadowEntitySvg: React.FC<{ kind: MeadowSlotKind }> = ({ kind }) => {
   if (kind === 'white-sheep' || kind === 'black-sheep') {
@@ -967,19 +967,19 @@ const HerdCollectorGame: React.FC<{
       const nextScore = scoreRef.current + 10;
       scoreRef.current = nextScore;
       setScore(nextScore);
-      setFeedback('+10 puncte · Oiță albă adunată la stână!');
+      setFeedback('+10 p · Oiță albă adunată la stână!');
       playTone(soundOn, 587.33, 0.09, 'sine', 0.08);
     } else if (target.kind === 'black-sheep') {
       const nextScore = scoreRef.current + 20;
       scoreRef.current = nextScore;
       setScore(nextScore);
-      setFeedback('+20 puncte · Oiță oacheșă prinsă!');
+      setFeedback('+20 p · Oiță oacheșă prinsă!');
       playTone(soundOn, 659.25, 0.1, 'sine', 0.09);
     } else if (target.kind === 'lamb') {
       const nextScore = scoreRef.current + 25;
       scoreRef.current = nextScore;
       setScore(nextScore);
-      setFeedback('+25 puncte · Mielușel sprinten recuperat!');
+      setFeedback('+25 p · Mielușel sprinten recuperat!');
       playTone(soundOn, 783.99, 0.12, 'triangle', 0.09);
     } else if (target.kind === 'wolf') {
       playTone(soundOn, 180, 0.2, 'sawtooth', 0.07);
@@ -1006,12 +1006,12 @@ const HerdCollectorGame: React.FC<{
           <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
-              Apasă rapid pe oile și mieii care apar pe pășunea din Tarcău timp de 35 de secunde, evitând lupii. Ai 3 vieți.
+              Apasă rapid pe oile și mieii care apar pe pășunea din Tarcău timp de 60 de secunde, evitând lupii. Ai 3 vieți.
             </p>
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
-              Oița albă aduce <strong>+10 puncte</strong>, oița neagră <strong>+20 puncte</strong>, mielușelul{' '}
-              <strong>+25 puncte</strong>, iar atingerea unui lup scade <strong>1 viață</strong>.
+              Oița albă aduce <strong>+10 p</strong>, oița neagră <strong>+20 p</strong>, mielușelul{' '}
+              <strong>+25 p</strong>, iar atingerea unui lup scade <strong>1 viață</strong>.
             </p>
           </div>
         </div>
@@ -1021,7 +1021,7 @@ const HerdCollectorGame: React.FC<{
           <span className="text-[#44403C] dark:text-[#DDD6C8]">Timp: {timeLeft}s</span>
           <span className="text-[#2D6A4F] dark:text-[#6EE7B7]">Vieți: {lives}/3</span>
           <span className="text-[#57534E] dark:text-[#A9B0BE]">
-            Record: {bestScore !== null ? `${bestScore} pct` : '—'}
+            Record: {bestScore !== null ? `${bestScore} p` : '—'}
           </span>
         </div>
       </div>
@@ -1031,15 +1031,15 @@ const HerdCollectorGame: React.FC<{
           <div className="flex justify-center items-center gap-6">
             <div className="text-center">
               <MeadowEntitySvg kind="white-sheep" />
-              <p className="text-xs font-semibold text-[#44403C] dark:text-[#CFC8BA] mt-1">+10 pct</p>
+              <p className="text-xs font-semibold text-[#44403C] dark:text-[#CFC8BA] mt-1">+10 p</p>
             </div>
             <div className="text-center">
               <MeadowEntitySvg kind="black-sheep" />
-              <p className="text-xs font-semibold text-[#44403C] dark:text-[#CFC8BA] mt-1">+20 pct</p>
+              <p className="text-xs font-semibold text-[#44403C] dark:text-[#CFC8BA] mt-1">+20 p</p>
             </div>
             <div className="text-center">
               <MeadowEntitySvg kind="lamb" />
-              <p className="text-xs font-semibold text-[#1D4ED8] dark:text-[#93C5FD] mt-1">+25 pct</p>
+              <p className="text-xs font-semibold text-[#1D4ED8] dark:text-[#93C5FD] mt-1">+25 p</p>
             </div>
             <div className="text-center">
               <MeadowEntitySvg kind="wolf" />
@@ -1113,8 +1113,8 @@ const HerdCollectorGame: React.FC<{
             Runda s-a încheiat!
           </h3>
           <p className="text-base leading-[1.7] text-[#292524] dark:text-[#DDD6C8]">
-            Ai adunat <strong className="text-[#1D4ED8] dark:text-[#93C5FD] tabular-nums">{score} puncte</strong> pe plaiurile din Tarcău
-            {bestScore !== null ? ` · Record personal: ${bestScore} puncte.` : '.'}
+            Ai adunat <strong className="text-[#1D4ED8] dark:text-[#93C5FD] tabular-nums">{score} p</strong> pe plaiurile din Tarcău
+            {bestScore !== null ? ` · Record personal: ${bestScore} p.` : '.'}
           </p>
           <button
             type="button"
@@ -1360,7 +1360,7 @@ const BaltagPairsGame: React.FC<{
             </p>
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
-              Fiecare pereche potrivită aduce <strong>+50 puncte</strong>, iar terminarea din mai puțin de 14 mutări adaugă bonus de memorie (+20 pct pentru fiecare mutare economisită).
+              Fiecare pereche potrivită aduce <strong>+50 p</strong>, iar terminarea din mai puțin de 14 mutări adaugă bonus de memorie (+20 p pentru fiecare mutare economisită).
             </p>
           </div>
         </div>
@@ -1445,7 +1445,7 @@ const BaltagPairsGame: React.FC<{
       {allFound && (
         <div className="rounded-xl bg-[#DCFCE7]/70 dark:bg-[#132C1E]/80 border border-[#16A34A]/45 dark:border-[#34D399]/40 p-5 text-center space-y-3">
           <p className="text-base font-bold text-[#14532D] dark:text-[#A7F3D0]">
-            Bravo! Ai obținut {score} puncte și ai descoperit toate cele 6 perechi în {moves} mutări!
+            Bravo! Ai obținut {score} p și ai descoperit toate cele 6 perechi în {moves} mutări!
           </p>
           <button
             type="button"
@@ -1471,16 +1471,16 @@ interface WordPuzzleEntry {
 }
 
 const WORD_PUZZLES: WordPuzzleEntry[] = [
-  { word: 'BALTAG', clue: 'Unealta cu două tăișuri care dă titlul romanului și devine instrumentul dreptății.' },
-  { word: 'LUPU', clue: 'Câinele credincios care nu-și părăsește stăpânul și o conduce pe Vitoria în râpă.' },
-  { word: 'TARCĂU', clue: 'Munții unde se află satul Măgura, locul de plecare al Vitoriei și al lui Gheorghiță.' },
-  { word: 'DORNA', clue: 'Ținutul spre care a pornit Nechifor Lipan în toamnă ca să cumpere trei sute de oi.' },
-  { word: 'SABASA', clue: 'Satul de pe celălalt versant unde Vitoria îl găsește pe câinele Lupu la un gospodar.' },
-  { word: 'VITORIA', clue: 'Munteanca hotărâtă și ageră care pornește pe urmele soțului dispărut.' },
-  { word: 'MINODORA', clue: 'Fiica Lipanilor, lăsată de mamă la Mănăstirea Văratic la mătușa Melania, fără gând de călugărie, înaintea drumului.' },
-  { word: 'BORCA', clue: 'Localitate de pe valea Bistriței unde munteanca ia parte la un botez în drumul ei.' },
-  { word: 'CRUCEA', clue: 'Satul unde Vitoria întâlnește o nuntă cu lăutari și urează mirilor belșug.' },
-  { word: 'CALISTRAT', clue: 'Numele celui dintâi dintre cei doi tovarăși care l-au trădat pe Nechifor Lipan.' },
+  { word: 'BALTAG', clue: '„Tace la brâu, cântă la drum și poartă scris pe fier adevărul pe care ucigașul vrea să-l îngroape în râpă.”' },
+  { word: 'LUPU', clue: '„A rămas mut o iarnă întreagă la o poartă străină, dar chemarea din motto-ul romanului l-a adus drept la urma ascunsă dintre brazi.”' },
+  { word: 'TARCĂU', clue: '„În umbra mea răsare o casă cu oi și cu un dor neîntors; din culmile mele începe o călătorie de dreptate.”' },
+  { word: 'DORNA', clue: '„Acolo trebuia să răsune o turmă nouă cumpărată toamna; dar drumul de întoarcere a rămas cu trei sute de pași în urmă.”' },
+  { word: 'SABASA', clue: '„Dincolo de coama muntelui, unde apa curge altfel, o curte tăcută ascunde cel mai credincios martor al dramei.”' },
+  { word: 'VITORIA', clue: '„Cu fusul lăsat și cu rugăciunea în suflet, ea citește semnele vremii mai bine decât orice cărturar și nu se oprește până nu-i face bărbatului rânduiala.”' },
+  { word: 'MINODORA', clue: '„Își trimite visul spre un fecior de dascăl și se supără că lumea veche nu-i lasă drumul liber, până când mama o lasă sub ocrotirea mătușii Melania.”' },
+  { word: 'BORCA', clue: '„Aici clopotele nu sună a jale, ci a viață nouă: mama munteancă își pleacă fruntea peste leagăn și merge mai departe.”' },
+  { word: 'CRUCEA', clue: '„Lăutarii și chiuiturile îi ies în cale ca un semn al rânduielii lumești, chiar la răscrucea unde gândul ei caută un mort.”' },
+  { word: 'CALISTRAT', clue: '„Își duce calul de căpăstru în urma prietenului, îi ia oile și se dă drept om cinstit, până când un singur cuvânt rostit la praznic îl pierde.”' },
 ];
 
 const RO_ALPHABET = [
@@ -1571,8 +1571,8 @@ const SecretWordGame: React.FC<{
             </p>
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Punctaj:</strong>{' '}
-              Fiecare literă ghicită aduce <strong>+10 puncte</strong>, cuvântul complet <strong>+50 puncte</strong>, plus{' '}
-              <strong>+10 puncte</strong> pentru fiecare stea rămasă aprinsă.
+              Fiecare literă ghicită aduce <strong>+10 p</strong>, cuvântul complet <strong>+50 p</strong>, plus{' '}
+              <strong>+10 p</strong> pentru fiecare stea rămasă aprinsă.
             </p>
           </div>
         </div>
@@ -1645,7 +1645,7 @@ const SecretWordGame: React.FC<{
               }`}
             >
               {isWon
-                ? `Minunat! Ai descoperit cuvântul „${current.word}”! (Scor total: ${score} pct)`
+                ? `Minunat! Ai descoperit cuvântul „${current.word}”! (Scor total: ${score} p)`
                 : `Stelele s-au stins! Cuvântul era „${current.word}”.`}
             </p>
             <button
@@ -1735,38 +1735,27 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Single warning when trying to exit while a game is running */}
+      {/* Exit confirmation containing ONLY the 2 buttons: Continui? and Renunți */}
       {showExitWarning && isGameRunning && (
         <div
           role="alertdialog"
-          aria-labelledby="exit-game-warning-title"
-          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-md"
+          aria-label="Confirmare ieșire"
+          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-3.5 flex items-center justify-center gap-3 shadow-md"
         >
-          <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-[#DC2626] dark:text-[#FCA5A5] shrink-0" />
-            <p
-              id="exit-game-warning-title"
-              className="text-sm sm:text-base font-bold text-[#991B1B] dark:text-[#FCA5A5]"
-            >
-              Renunți sau continui?
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onRequestExitWarning(false)}
-              className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-xs sm:text-sm font-bold transition-colors"
-            >
-              Continui
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirmLeaveGame}
-              className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#DC2626]/40 text-[#991B1B] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#F87171]/40 dark:text-[#FCA5A5] text-xs sm:text-sm font-semibold transition-colors"
-            >
-              Renunț
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onRequestExitWarning(false)}
+            className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-xs sm:text-sm font-bold transition-colors"
+          >
+            Continui?
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmLeaveGame}
+            className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#DC2626]/40 text-[#991B1B] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#F87171]/40 dark:text-[#FCA5A5] text-xs sm:text-sm font-semibold transition-colors"
+          >
+            Renunți
+          </button>
         </div>
       )}
 

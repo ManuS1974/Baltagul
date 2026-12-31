@@ -2,10 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
-  Lock,
   Play,
   RefreshCw,
-  ShieldAlert,
   Square,
   XCircle,
 } from 'lucide-react';
@@ -136,7 +134,7 @@ interface QuizEngineProps {
 }
 
 export const QuizEngine: React.FC<QuizEngineProps> = ({
-  onBackToLessons,
+  onBackToLessons: _onBackToLessons,
   onExamActiveChange,
   externalExitRequestTick = 0,
 }) => {
@@ -326,7 +324,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   };
 
   const handleRegenerateTest = () => {
-    if (examPhase === 'RUNNING') return;
     const currentIds = questions.map((q) => q.id);
     const fresh = generateQuizTest(currentIds);
     try {
@@ -337,6 +334,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     clearPersistedActiveSession();
     releaseExamLock();
     const freshTiming = calculateDynamicExamTiming(fresh);
+    phaseRef.current = 'READY';
     setQuestions(fresh);
     setAnswers({});
     setStartedAt(null);
@@ -348,11 +346,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   };
 
   const handleForfeitAndExit = () => {
-    clearPersistedActiveSession();
-    releaseExamLock();
-    phaseRef.current = 'FINISHED';
-    onExamActiveChange(false);
-    onBackToLessons();
+    finishExam('forfeit');
   };
 
   const toggleOption = (questionId: string, optionId: string) => {
@@ -420,57 +414,80 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Action Strip */}
-      <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 pb-3 border-b border-[#1C1917]/12 dark:border-white/10">
-        {examPhase !== 'RUNNING' ? (
-          <button
-            type="button"
-            onClick={handleRegenerateTest}
-            className="inline-flex items-center justify-center text-center gap-2 px-5 py-2 rounded-lg bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1D4ED8]/35 text-sm font-semibold text-[#1E40AF] dark:bg-[#171B26] dark:hover:bg-[#1E2332] dark:border-[#60A5FA]/35 dark:text-[#93C5FD] transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+      {/* Compact floating 'Alt test' + timer HUD (Alt test is always active, even during a running test) */}
+      <div className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleRegenerateTest}
+          aria-label="Alt test"
+          title="Alt test"
+          className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFE8DA]/98 hover:bg-[#E5DEC9] border border-[#1D4ED8]/35 shadow-lg backdrop-blur-md text-xs font-semibold text-[#1E40AF] dark:bg-[#171B26]/98 dark:hover:bg-[#1E2332] dark:border-[#60A5FA]/35 dark:text-[#93C5FD] transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+        >
+          <RefreshCw className="w-3 h-3 shrink-0" />
+          <span>Alt test</span>
+        </button>
+
+        {examPhase === 'RUNNING' && (
+          <div
+            className={`rounded-xl border px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xl backdrop-blur-md flex items-center gap-2 sm:gap-2.5 transition-colors ${
+              isUrgent
+                ? 'bg-[#FEF2F2]/98 border-[#DC2626]/75 text-[#DC2626] dark:bg-[#3A171B]/98 dark:border-[#F87171]/75 dark:text-[#FCA5A5]'
+                : 'bg-[#FBF8F1]/98 border-[#1D4ED8]/40 text-[#1C1917] dark:bg-[#12151E]/98 dark:border-[#60A5FA]/40 dark:text-[#F6F1E7]'
+            }`}
           >
-            <RefreshCw className="w-4 h-4 shrink-0" />
-            <span>Alt test</span>
-          </button>
-        ) : (
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#1D4ED8]/30 text-xs sm:text-sm font-semibold text-[#1E40AF] dark:bg-[#171B26] dark:border-[#60A5FA]/30 dark:text-[#93C5FD]">
-            <Lock className="w-3.5 h-3.5 shrink-0" />
-            <span>Mod examen activ · Lecții blocate</span>
+            <button
+              type="button"
+              onClick={() => finishExam('stopped')}
+              title="Oprește testul și afișează punctajul"
+              aria-label="Oprește testul"
+              className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#EFE8DA] hover:bg-[#DC2626] hover:text-white dark:bg-[#1C2130] dark:hover:bg-[#DC2626] dark:hover:text-white text-[#DC2626] dark:text-[#FCA5A5] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+            >
+              <Square className="w-3.5 h-3.5 fill-current" />
+            </button>
+
+            <span
+              aria-live="polite"
+              className={`font-mono-num font-bold text-base sm:text-lg tabular-nums leading-none ${
+                isUrgent
+                  ? 'text-[#DC2626] dark:text-[#F87171] animate-pulse'
+                  : 'text-[#1D4ED8] dark:text-[#93C5FD]'
+              }`}
+            >
+              {formatClockMMSS(remainingSeconds)}
+            </span>
+
+            <span className="text-[#A8A29E] dark:text-[#64748B] text-xs" aria-hidden="true">
+              ·
+            </span>
+
+            <span className="font-mono-num font-bold text-base sm:text-lg tabular-nums text-[#44403C] dark:text-[#DDD6C8] leading-none">
+              {answeredCount}/{questions.length}
+            </span>
           </div>
         )}
       </div>
 
-      {/* Single Exit Confirmation Dialog during RUNNING */}
+      {/* Exit confirmation containing ONLY the 2 buttons: Continui? and Renunți */}
       {showExitConfirm && examPhase === 'RUNNING' && (
         <div
           role="alertdialog"
-          aria-labelledby="exam-exit-warning-title"
-          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-md"
+          aria-label="Confirmare ieșire"
+          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-3.5 flex items-center justify-center gap-3 shadow-md"
         >
-          <div className="flex items-center gap-2.5">
-            <ShieldAlert className="w-5 h-5 text-[#DC2626] dark:text-[#FCA5A5] shrink-0" />
-            <p
-              id="exam-exit-warning-title"
-              className="text-sm sm:text-base font-bold text-[#991B1B] dark:text-[#FCA5A5]"
-            >
-              Renunți sau continui?
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowExitConfirm(false)}
-              className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-xs sm:text-sm font-bold transition-colors"
-            >
-              Continui
-            </button>
-            <button
-              type="button"
-              onClick={handleForfeitAndExit}
-              className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#DC2626]/40 text-[#991B1B] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#F87171]/40 dark:text-[#FCA5A5] text-xs sm:text-sm font-semibold transition-colors"
-            >
-              Renunț
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowExitConfirm(false)}
+            className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-xs sm:text-sm font-bold transition-colors"
+          >
+            Continui?
+          </button>
+          <button
+            type="button"
+            onClick={handleForfeitAndExit}
+            className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#DC2626]/40 text-[#991B1B] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#F87171]/40 dark:text-[#FCA5A5] text-xs sm:text-sm font-semibold transition-colors"
+          >
+            Renunți
+          </button>
         </div>
       )}
 
@@ -494,7 +511,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                   Din momentul pornirii, <strong>accesul la lecții și la paginile de studiu este blocat</strong> (inclusiv în alte taburi ale aceluiași browser și prin butonul „Înapoi”).
                 </li>
                 <li>
-                  Părăsirea ferestrei sau schimbarea tabului afișează un avertisment la prima abatere, iar la a doua abatere <strong>testul se încheie automat</strong>.
+                  Părăsirea ferestrei sau schimbarea tabului de două ori <strong>încheie testul automat</strong>.
                 </li>
                 <li>
                   La expirarea celor <strong>{timing.totalMinutes} min.</strong>, testul se finalizează automat și calculează punctajul pentru răspunsurile bifate până la limită.
@@ -505,10 +522,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
           {/* Single 2-line card: item count + total time in min. */}
           <div className="max-w-xs mx-auto rounded-xl bg-[#EFF6FF] border border-[#1D4ED8]/45 dark:bg-[#172033] dark:border-[#60A5FA]/45 p-4 text-center space-y-1">
-            <span className="font-mono-num text-xl font-bold text-[#1C1917] dark:text-[#F6F1E7] block">
+            <span className="font-mono-num text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F6F1E7] block">
               {timing.questionCount} itemi
             </span>
-            <span className="font-mono-num text-2xl font-extrabold text-[#1D4ED8] dark:text-[#93C5FD] block">
+            <span className="font-mono-num text-base sm:text-lg font-bold text-[#1D4ED8] dark:text-[#93C5FD] block">
               {timing.totalMinutes} min.
             </span>
           </div>
@@ -526,61 +543,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         </section>
       )}
 
-      {/* PHASE 2: RUNNING — Compact Floating HUD + All 18 Items */}
+      {/* PHASE 2: RUNNING — All 18 Items (floating Alt test + Timer rendered above) */}
       {examPhase === 'RUNNING' && (
         <div className="space-y-4">
-          {/* Compact Floating Timer HUD: Stop symbol button on left, remaining time, and items count */}
-          <div
-            className={`fixed top-14 sm:top-16 right-3 sm:right-6 z-40 rounded-xl border px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xl backdrop-blur-md flex items-center gap-2 sm:gap-2.5 transition-colors ${
-              isUrgent
-                ? 'bg-[#FEF2F2]/98 border-[#DC2626]/75 text-[#DC2626] dark:bg-[#3A171B]/98 dark:border-[#F87171]/75 dark:text-[#FCA5A5]'
-                : 'bg-[#FBF8F1]/98 border-[#1D4ED8]/40 text-[#1C1917] dark:bg-[#12151E]/98 dark:border-[#60A5FA]/40 dark:text-[#F6F1E7]'
-            }`}
-          >
-            {/* Buton oprire test ca simbol în stânga — oprește și afișează punctaj, notă, bilanț și Feedback */}
-            <button
-              type="button"
-              onClick={() => finishExam('stopped')}
-              title="Oprește testul și afișează punctajul"
-              aria-label="Oprește testul"
-              className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#EFE8DA] hover:bg-[#DC2626] hover:text-white dark:bg-[#1C2130] dark:hover:bg-[#DC2626] dark:hover:text-white text-[#DC2626] dark:text-[#FCA5A5] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
-            >
-              <Square className="w-3.5 h-3.5 fill-current" />
-            </button>
-
-            {/* Timpul rămas - roșu în ultimele 3 min. */}
-            <span
-              aria-live="polite"
-              className={`font-mono-num font-bold text-base sm:text-lg tabular-nums leading-none ${
-                isUrgent
-                  ? 'text-[#DC2626] dark:text-[#F87171] animate-pulse'
-                  : 'text-[#1D4ED8] dark:text-[#93C5FD]'
-              }`}
-            >
-              {formatClockMMSS(remainingSeconds)}
-            </span>
-
-            <span className="text-[#A8A29E] dark:text-[#64748B] text-xs" aria-hidden="true">
-              ·
-            </span>
-
-            {/* Număr itemi bifați în forma „3/18”, fără niciun alt cuvânt */}
-            <span className="font-mono-num font-bold text-xs sm:text-sm tabular-nums text-[#44403C] dark:text-[#DDD6C8] leading-none">
-              {answeredCount}/{questions.length}
-            </span>
-          </div>
-
-          {tabWarnings === 1 && (
-            <div
-              role="alert"
-              className="rounded-xl bg-[#FEF2F2] border border-[#DC2626]/55 text-[#991B1B] dark:bg-[#2F1519] dark:border-[#F87171]/50 dark:text-[#FCA5A5] px-4 py-3 flex items-start gap-3 text-sm sm:text-base font-medium"
-            >
-              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-              <p className="leading-relaxed text-justify">
-                <strong>Avertisment (1/2):</strong> Ați părăsit fereastra testului. La o a doua părăsire a paginii sau schimbare de tab, testul se va preda automat cu răspunsurile curente.
-              </p>
-            </div>
-          )}
 
           <div className="rounded-xl bg-[#FBF8F1] border border-[#1C1917]/12 dark:bg-[#12151E] dark:border-white/10 px-4 py-3 text-sm sm:text-base text-[#44403C] dark:text-[#CFC8BA]">
             <p className="leading-[1.65] text-justify">
@@ -640,10 +605,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#11141C] dark:border-[#60A5FA]/25 p-4 sm:p-5">
             <p className="text-base leading-[1.7] text-justify text-[#44403C] dark:text-[#A9B0BE]">
               Itemi completați:{' '}
-              <span className="font-mono-num text-[#1C1917] dark:text-[#F6F1E7] font-semibold">
+              <span className="font-mono-num text-base sm:text-lg text-[#1C1917] dark:text-[#F6F1E7] font-bold">
                 {answeredCount} / {questions.length}
               </span>
-              {answeredCount < questions.length && ' (itemii necompletați primesc 0 puncte)'}
+              {answeredCount < questions.length && ' (itemii necompletați primesc 0 p)'}
             </p>
             <button
               type="button"
@@ -659,56 +624,29 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       {/* PHASE 3: FINISHED — Score FIRST, automatic Feedback with green correct answers */}
       {examPhase === 'FINISHED' && results && (
         <div className="space-y-6">
-          {(finishReason === 'timeout' || finishReason === 'tab_switch') && (
-            <div
-              role="status"
-              className="rounded-xl bg-[#FEF2F2] border border-[#DC2626]/45 text-[#991B1B] dark:bg-[#2F1519] dark:border-[#F87171]/45 dark:text-[#FCA5A5] px-4 py-3.5 text-sm sm:text-base font-medium flex items-start gap-3"
-            >
-              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-              <p className="leading-relaxed text-justify">
-                {finishReason === 'timeout' &&
-                  `Timpul alocat (${timing.totalMinutes} min.) a expirat. Testul a fost încheiat automat cu răspunsurile bifate până la limită.`}
-                {finishReason === 'tab_switch' &&
-                  'Testul a fost încheiat automat deoarece fereastra de examen a fost părăsită de două ori în timpul rezolvării.'}
-              </p>
-            </div>
-          )}
 
           <section
             aria-label="Bilanț și rezultat final"
             className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/40 dark:bg-[#13161E] dark:border-[#60A5FA]/40 p-6 sm:p-8 space-y-6"
           >
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="text-center md:text-left">
-                <p className="text-sm font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
-                  Bilanț · Punctaj și notă
-                </p>
-                <div className="flex flex-wrap items-baseline justify-center md:justify-start gap-x-4 gap-y-1 mt-2">
-                  <span className="font-mono-num text-4xl sm:text-5xl font-bold text-[#1C1917] dark:text-[#F6F1E7]">
-                    {results.totalPoints.toFixed(2).replace(/\.00$/, '')}
-                  </span>
-                  <span className="font-mono-num text-xl font-medium text-[#57534E] dark:text-[#9CA3B0]">
-                    / {results.maxPoints} puncte ({results.percentage}%)
-                  </span>
-                  <span className="font-mono-num text-2xl sm:text-3xl font-extrabold text-[#1D4ED8] dark:text-[#60A5FA]">
-                    Notă: {results.grade.toFixed(2).replace('.', ',')}
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3B0] mt-2 font-mono-num">
-                  Timp utilizat: {formatMinutesSecondsLabel(elapsedSecondsOnFinish)} din {timing.totalMinutes} min. ({timing.totalWords} cuvinte) · 1 p din oficiu inclus în notă
-                </p>
+            <div className="text-center md:text-left">
+              <p className="text-sm font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
+                Bilanț · Punctaj și notă
+              </p>
+              <div className="flex flex-wrap items-baseline justify-center md:justify-start gap-x-3 gap-y-1 mt-2">
+                <span className="font-mono-num text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F6F1E7]">
+                  {results.totalPoints.toFixed(2).replace(/\.00$/, '')}
+                </span>
+                <span className="font-mono-num text-base sm:text-lg font-semibold text-[#57534E] dark:text-[#9CA3B0]">
+                  / {results.maxPoints} p ({results.percentage}%)
+                </span>
+                <span className="font-mono-num text-base sm:text-lg font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
+                  Notă: {results.grade.toFixed(2).replace('.', ',')}
+                </span>
               </div>
-
-              <div className="flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleRegenerateTest}
-                  className="inline-flex items-center justify-center text-center gap-2 px-4 py-3 rounded-lg bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/15 text-sm font-semibold text-[#1C1917] dark:bg-[#171B26] dark:hover:bg-[#1E2332] dark:border-white/15 dark:text-[#EAE4D7] transition-colors whitespace-nowrap"
-                >
-                  <RefreshCw className="w-4 h-4 shrink-0" />
-                  <span>Alt test</span>
-                </button>
-              </div>
+              <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3B0] mt-2 font-mono-num">
+                Timp utilizat: {formatMinutesSecondsLabel(elapsedSecondsOnFinish)} din {timing.totalMinutes} min. ({timing.totalWords} cuvinte) · 1 p din oficiu inclus în notă
+              </p>
             </div>
 
             {/* Breakdown in 3 separate cards (sum of the 3 Y values = 18) */}
@@ -717,7 +655,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
                   Item de 5p
                 </span>
-                <span className="font-mono-num text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 block">
+                <span className="font-mono-num text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-400 mt-1 block">
                   {results.fullCorrectCount}/{results.fullCorrectCount}
                 </span>
               </div>
@@ -725,7 +663,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
                   Item de 2,5p
                 </span>
-                <span className="font-mono-num text-xl font-bold text-[#1D4ED8] dark:text-[#60A5FA] mt-1 block">
+                <span className="font-mono-num text-base sm:text-lg font-bold text-[#1D4ED8] dark:text-[#60A5FA] mt-1 block">
                   {results.partialCount}/{results.partialCount}
                 </span>
               </div>
@@ -733,10 +671,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
                   Itemi incorecți
                 </span>
-                <span className="font-mono-num text-xl font-bold text-rose-700 dark:text-rose-400 mt-1 block">
+                <span className="font-mono-num text-base sm:text-lg font-bold text-rose-700 dark:text-rose-400 mt-1 block">
                   {results.wrongCount}/{results.wrongCount}
                 </span>
-                <span className="text-[11px] text-[#57534E] dark:text-[#9CA3B0] mt-0.5 block">
+                <span className="font-mono-num text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3B0] mt-0.5 block">
                   {results.wrongAttemptedCount} greșiți · {results.unansweredCount} nefăcuți
                 </span>
               </div>
