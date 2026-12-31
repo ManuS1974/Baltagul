@@ -168,7 +168,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
         <div
           role="group"
           aria-label="Comutare mod luminos sau nocturn"
-          className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[#EFE8DA]/90 border border-[#1C1917]/12 dark:bg-[#13161E]/90 dark:border-[#60A5FA]/25 shadow-sm"
+          className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[#EFE8DA]/90 border border-[#1C1917]/12 dark:bg-[#1B2438]/90 dark:border-[#60A5FA]/48 shadow-sm"
         >
           <button
             type="button"
@@ -179,7 +179,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
             className={`inline-flex items-center justify-center w-7 h-7 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
               theme === 'light'
                 ? 'bg-[#1D4ED8] text-[#FBF8F1]'
-                : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7]'
+                : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7]'
             }`}
           >
             <Sun className="w-3.5 h-3.5 shrink-0" />
@@ -193,7 +193,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
             className={`inline-flex items-center justify-center w-7 h-7 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
               theme === 'dark'
                 ? 'bg-[#60A5FA] text-[#0B0D12]'
-                : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7]'
+                : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7]'
             }`}
           >
             <Moon className="w-3.5 h-3.5 shrink-0" />
@@ -233,10 +233,10 @@ export const AccessGate: React.FC<AccessGateProps> = ({
 
         <section
           aria-labelledby="access-gate-title"
-          className="w-full max-w-md rounded-2xl bg-[#FBF8F1]/96 border border-[#1C1917]/14 dark:bg-[#13161E]/92 dark:border-[#60A5FA]/25 shadow-xl p-6 sm:p-8 space-y-5"
+          className="w-full max-w-md rounded-2xl bg-[#FBF8F1]/96 border border-[#1C1917]/14 dark:bg-[#1B2438]/92 dark:border-[#60A5FA]/48 shadow-xl p-6 sm:p-8 space-y-5"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#60A5FA]/15 border border-[#1D4ED8]/30 dark:border-[#60A5FA]/35 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#1D4ED8]/10 dark:bg-[#60A5FA]/15 border border-[#1D4ED8]/30 dark:border-[#60A5FA]/55 flex items-center justify-center shrink-0">
               <Lock className="w-5 h-5 text-[#1D4ED8] dark:text-[#60A5FA]" />
             </div>
             <div>
@@ -246,7 +246,7 @@ export const AccessGate: React.FC<AccessGateProps> = ({
               >
                 Acces rezervat grupei
               </h2>
-              <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#A9B0BE]">
+              <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#D8DEE8]">
                 Introduceți codul de acces pentru această sesiune.
               </p>
             </div>
@@ -275,14 +275,14 @@ export const AccessGate: React.FC<AccessGateProps> = ({
                   spellCheck={false}
                   autoFocus
                   placeholder="Introduceți codul grupei"
-                  className="w-full h-11 pl-3.5 pr-11 rounded-lg bg-white border border-[#1C1917]/20 text-[#1C1917] placeholder:text-[#78716C] dark:bg-[#0D1017] dark:border-white/15 dark:text-[#F6F1E7] dark:placeholder:text-[#7A8294] text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] dark:focus:ring-[#60A5FA]"
+                  className="w-full h-11 pl-3.5 pr-11 rounded-lg bg-white border border-[#1C1917]/20 text-[#1C1917] placeholder:text-[#78716C] dark:bg-[#151D2D] dark:border-white/32 dark:text-[#F6F1E7] dark:placeholder:text-[#7A8294] text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] dark:focus:ring-[#60A5FA]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCode((prev) => !prev)}
                   aria-label={showCode ? 'Ascunde codul de acces' : 'Afișează codul de acces'}
                   title={showCode ? 'Ascunde codul' : 'Afișează codul'}
-                  className="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-[#57534E] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7] transition-colors focus-visible:outline-none"
+                  className="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-[#57534E] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7] transition-colors focus-visible:outline-none"
                 >
                   {showCode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>

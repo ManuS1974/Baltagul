@@ -226,21 +226,21 @@ export const VitoriaRouteMap: React.FC = () => {
   return (
     <section
       aria-label="Harta drumului Vitoriei Lipan"
-      className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/25 dark:bg-[#12151E] dark:border-[#60A5FA]/22 p-4 sm:p-5 space-y-3"
+      className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/25 dark:bg-[#1B2438] dark:border-[#60A5FA]/45 p-4 sm:p-5 space-y-3"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-center gap-2 text-base font-bold text-center text-[#1D4ED8] dark:text-[#93C5FD] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+          <div className="flex items-center justify-center gap-2 text-base font-bold text-center text-[#1D4ED8] dark:text-[#93C5FD] pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
             <Compass className="w-4 h-4 shrink-0" />
             <span>Harta geografică a drumului Vitoriei Lipan</span>
           </div>
-          <p className="text-base leading-[1.7] text-justify indent-7 text-[#44403C] dark:text-[#A9B0BE]">
+          <p className="text-base leading-[1.7] text-justify indent-7 text-[#44403C] dark:text-[#D8DEE8]">
             Selectați orice popas de pe hartă sau din lista de mai jos pentru a urmări relieful, apele și indiciile adunate.
           </p>
         </div>
 
         {/* Map Legend */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-[#44403C] dark:text-[#CFC8BA] shrink-0">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-[#44403C] dark:text-[#E5E0D5] shrink-0">
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span className="w-5 h-0.5 border-t-2 border-dotted border-[#57534E] dark:border-[#9CA3B0]" />
             <span>Pregătirea</span>
@@ -257,7 +257,7 @@ export const VitoriaRouteMap: React.FC = () => {
       </div>
 
       {/* Geographically Realistic Topographic Route SVG */}
-      <div className="rounded-xl bg-[#F2EBDC] border border-[#1C1917]/12 dark:bg-[#0B0E15] dark:border-white/8 overflow-hidden">
+      <div className="rounded-xl bg-[#F2EBDC] border border-[#1C1917]/12 dark:bg-[#0B0E15] dark:border-white/24 overflow-hidden">
         <svg
           viewBox="0 0 920 500"
           className="w-full h-auto block select-none"
@@ -718,7 +718,7 @@ export const VitoriaRouteMap: React.FC = () => {
               className={`px-3.5 py-2 rounded-lg text-sm font-semibold text-center border transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                 active
                   ? 'bg-[#1D4ED8] text-[#FBF8F1] border-[#1D4ED8] dark:bg-[#60A5FA] dark:text-[#0B0D12] dark:border-[#60A5FA]'
-                  : 'bg-[#F3EDE0]/85 text-[#292524] border-[#1C1917]/12 hover:border-[#1D4ED8]/45 dark:bg-[#171B26] dark:text-[#CFC8BA] dark:border-white/10 dark:hover:border-[#60A5FA]/45'
+                  : 'bg-[#F3EDE0]/85 text-[#292524] border-[#1C1917]/12 hover:border-[#1D4ED8]/45 dark:bg-[#24304A] dark:text-[#E5E0D5] dark:border-white/25 dark:hover:border-[#60A5FA]/45'
               }`}
             >
               {stop.name}
@@ -728,20 +728,20 @@ export const VitoriaRouteMap: React.FC = () => {
       </div>
 
       {/* Selected Stop Detail Card */}
-      <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/8 p-4 space-y-2 min-w-0">
+      <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#151D2D] dark:border-white/24 p-4 space-y-2 min-w-0">
         <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-medium text-[#1D4ED8] dark:text-[#60A5FA]">
           <MapPin className="w-4 h-4 shrink-0" />
           <span>{phaseLabel[activeStop.phase]}</span>
           <span aria-hidden="true">·</span>
           <span className="font-mono-num">{activeStop.chapters}</span>
         </div>
-        <h4 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8 break-words">
+        <h4 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/24 break-words">
           {activeStop.name} — {activeStop.role}
         </h4>
         <p className="text-base leading-[1.7] text-justify indent-7 text-[#292524] dark:text-[#DDD6C8] break-words">
           <DictText text={activeStop.detail} />
         </p>
-        <p className="text-base leading-[1.7] text-justify text-[#44403C] dark:text-[#A9B0BE] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/8 break-words">
+        <p className="text-base leading-[1.7] text-justify text-[#44403C] dark:text-[#D8DEE8] pt-1.5 border-t border-[#1C1917]/10 dark:border-white/24 break-words">
           <span className="font-semibold text-[#1E40AF] dark:text-[#93C5FD]">Personaje: </span>
           {activeStop.characters}
         </p>
@@ -985,7 +985,7 @@ const RELATION_STYLE: Record<
   autoritate: {
     label: 'Autoritate și strategie tactică',
     strokeClass: 'stroke-[#57534E] dark:stroke-[#9CA3B0]',
-    badgeClass: 'text-[#57534E] dark:text-[#B4BCC8]',
+    badgeClass: 'text-[#57534E] dark:text-[#DCE2EC]',
     dash: '10 3 2 3',
   },
 };
@@ -1008,28 +1008,28 @@ export const CharacterRelationsSchema: React.FC = () => {
   return (
     <section
       aria-label="Schema relațiilor dintre personaje"
-      className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/25 dark:bg-[#12151E] dark:border-[#60A5FA]/22 p-4 sm:p-5 space-y-3"
+      className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/25 dark:bg-[#1B2438] dark:border-[#60A5FA]/45 p-4 sm:p-5 space-y-3"
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="space-y-1.5">
-          <div className="flex items-center justify-center gap-2 text-base font-bold text-center text-[#1D4ED8] dark:text-[#93C5FD] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+          <div className="flex items-center justify-center gap-2 text-base font-bold text-center text-[#1D4ED8] dark:text-[#93C5FD] pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
             <GitBranch className="w-4 h-4 shrink-0" />
             <span>Schema personajelor și tipurile de relații</span>
           </div>
-          <p className="text-base leading-[1.7] text-justify indent-7 text-[#44403C] dark:text-[#A9B0BE]">
+          <p className="text-base leading-[1.7] text-justify indent-7 text-[#44403C] dark:text-[#D8DEE8]">
             Apăsați pe un personaj sau filtrați după tipul legăturii pentru a evidenția raporturile din roman.
           </p>
         </div>
 
         {/* Relation Type Filter */}
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#EFE8DA] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/8">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#EFE8DA] border border-[#1C1917]/10 dark:bg-[#151D2D] dark:border-white/24">
           <button
             type="button"
             onClick={() => setTypeFilter('toate')}
             className={`px-3 py-1.5 rounded-md text-sm font-semibold text-center whitespace-nowrap transition-colors ${
               typeFilter === 'toate'
                 ? 'bg-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:text-[#0B0D12]'
-                : 'text-[#44403C] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7]'
+                : 'text-[#44403C] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7]'
             }`}
           >
             Toate relațiile
@@ -1042,7 +1042,7 @@ export const CharacterRelationsSchema: React.FC = () => {
               className={`px-3 py-1.5 rounded-md text-sm font-semibold text-center whitespace-nowrap transition-colors ${
                 typeFilter === relType
                   ? 'bg-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:text-[#0B0D12]'
-                  : 'text-[#44403C] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7]'
+                  : 'text-[#44403C] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7]'
               }`}
             >
               {RELATION_STYLE[relType].label.split(',')[0]}
@@ -1052,7 +1052,7 @@ export const CharacterRelationsSchema: React.FC = () => {
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#44403C] dark:text-[#CFC8BA]">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#44403C] dark:text-[#E5E0D5]">
         {(Object.keys(RELATION_STYLE) as RelationType[]).map((relType) => {
           const st = RELATION_STYLE[relType];
           return (
@@ -1076,7 +1076,7 @@ export const CharacterRelationsSchema: React.FC = () => {
       </div>
 
       {/* Interactive Network SVG */}
-      <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0C0F16] dark:border-white/8 overflow-hidden">
+      <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0C0F16] dark:border-white/24 overflow-hidden">
         <svg
           viewBox="0 0 860 440"
           className="w-full h-auto block select-none"
@@ -1214,18 +1214,18 @@ export const CharacterRelationsSchema: React.FC = () => {
       </div>
 
       {/* Selected Character Relationship Breakdown */}
-      <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#0D1017] dark:border-white/8 p-4 space-y-2">
-        <div className="flex flex-wrap items-center justify-center gap-2 pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+      <div className="rounded-xl bg-[#F3EDE0] border border-[#1C1917]/10 dark:bg-[#151D2D] dark:border-white/24 p-4 space-y-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
           <Users className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
           <h4 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7]">
             {selectedChar.name}
           </h4>
-          <span aria-hidden="true" className="text-[#57534E] dark:text-[#A9B0BE]">·</span>
-          <span className="text-sm font-medium text-[#57534E] dark:text-[#A9B0BE]">{selectedChar.role}</span>
+          <span aria-hidden="true" className="text-[#57534E] dark:text-[#D8DEE8]">·</span>
+          <span className="text-sm font-medium text-[#57534E] dark:text-[#D8DEE8]">{selectedChar.role}</span>
         </div>
 
           {matchingLinks.length === 0 ? (
-            <p className="text-base leading-[1.7] text-justify indent-7 text-[#57534E] dark:text-[#9CA3B0]">
+            <p className="text-base leading-[1.7] text-justify indent-7 text-[#57534E] dark:text-[#D5DBE5]">
               Nu există relații directe în această categorie pentru personajul selectat. Alegeți „Toate relațiile” sau alt personaj.
             </p>
           ) : (
@@ -1239,13 +1239,13 @@ export const CharacterRelationsSchema: React.FC = () => {
                     key={`${otherId}-${idx}`}
                     type="button"
                     onClick={() => setSelectedCharId(otherId)}
-                    className="text-left rounded-lg bg-[#FBF8F1] hover:bg-white border border-[#1C1917]/10 hover:border-[#1D4ED8]/45 dark:bg-[#141822] dark:hover:bg-[#1A202D] dark:border-white/8 dark:hover:border-[#60A5FA]/45 p-3.5 space-y-1.5 transition-colors min-w-0"
+                    className="text-left rounded-lg bg-[#FBF8F1] hover:bg-white border border-[#1C1917]/10 hover:border-[#1D4ED8]/45 dark:bg-[#1D263B] dark:hover:bg-[#283552] dark:border-white/24 dark:hover:border-[#60A5FA]/45 p-3.5 space-y-1.5 transition-colors min-w-0"
                   >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span className={`font-bold ${st.badgeClass}`}>
                       {link.shortLabel}
                     </span>
-                    <span className="text-[#57534E] dark:text-[#A9B0BE]">
+                    <span className="text-[#57534E] dark:text-[#D8DEE8]">
                       cu {otherNode?.name}
                     </span>
                   </div>

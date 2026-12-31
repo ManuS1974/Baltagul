@@ -181,6 +181,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const phaseRef = useRef<ExamPhase>(examPhase);
   const startedAtRef = useRef<number | null>(startedAt);
   const durationSecRef = useRef<number>(timing.totalSeconds);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     phaseRef.current = examPhase;
@@ -214,7 +215,6 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   useEffect(() => {
     if (externalExitRequestTick > 0 && phaseRef.current === 'RUNNING') {
       setShowExitConfirm(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [externalExitRequestTick]);
 
@@ -234,7 +234,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     setShowExitConfirm(false);
     clearPersistedActiveSession();
     releaseExamLock();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      rootRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }, 30);
   }, []);
 
   // Persist running session to sessionStorage (resilient to F5 refresh)
@@ -320,7 +322,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     setRemainingSeconds(timing.totalSeconds);
     setExamPhase('RUNNING');
     acquireOrRefreshExamLock(now + timing.totalSeconds * 1000);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      rootRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }, 30);
   };
 
   const handleRegenerateTest = () => {
@@ -342,7 +346,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
     setTabWarnings(0);
     setShowExitConfirm(false);
     setExamPhase('READY');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => {
+      rootRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }, 30);
   };
 
   const handleForfeitAndExit = () => {
@@ -413,7 +419,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
   const isUrgent = remainingSeconds <= 180;
 
   return (
-    <div className="space-y-6">
+    <div ref={rootRef} className="space-y-6 scroll-mt-16">
       {/* Compact floating 'Alt test' + timer HUD (Alt test is always active, even during a running test) */}
       <div className="fixed top-14 sm:top-16 right-3 sm:right-6 z-40 flex items-center gap-2">
         <button
@@ -421,7 +427,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           onClick={handleRegenerateTest}
           aria-label="Alt test"
           title="Alt test"
-          className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFE8DA]/98 hover:bg-[#E5DEC9] border border-[#1D4ED8]/35 shadow-lg backdrop-blur-md text-xs font-semibold text-[#1E40AF] dark:bg-[#171B26]/98 dark:hover:bg-[#1E2332] dark:border-[#60A5FA]/35 dark:text-[#93C5FD] transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+          className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EFE8DA]/98 hover:bg-[#E5DEC9] border border-[#1D4ED8]/45 shadow-lg backdrop-blur-md text-xs font-semibold text-[#1E40AF] dark:bg-[#1E293B]/98 dark:hover:bg-[#2B3A52] dark:border-[#60A5FA]/65 dark:text-[#BAE6FD] transition-colors shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
         >
           <RefreshCw className="w-3 h-3 shrink-0" />
           <span>Alt test</span>
@@ -431,8 +437,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           <div
             className={`rounded-xl border px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-xl backdrop-blur-md flex items-center gap-2 sm:gap-2.5 transition-colors ${
               isUrgent
-                ? 'bg-[#FEF2F2]/98 border-[#DC2626]/75 text-[#DC2626] dark:bg-[#3A171B]/98 dark:border-[#F87171]/75 dark:text-[#FCA5A5]'
-                : 'bg-[#FBF8F1]/98 border-[#1D4ED8]/40 text-[#1C1917] dark:bg-[#12151E]/98 dark:border-[#60A5FA]/40 dark:text-[#F6F1E7]'
+                ? 'bg-[#FEF2F2]/98 border-[#DC2626]/75 text-[#DC2626] dark:bg-[#3A171B]/98 dark:border-[#F87171]/80 dark:text-[#FCA5A5]'
+                : 'bg-[#FBF8F1]/98 border-[#1D4ED8]/45 text-[#1C1917] dark:bg-[#1B2336]/98 dark:border-[#60A5FA]/60 dark:text-[#F6F1E7]'
             }`}
           >
             <button
@@ -440,7 +446,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               onClick={() => finishExam('stopped')}
               title="Oprește testul și afișează punctajul"
               aria-label="Oprește testul"
-              className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#EFE8DA] hover:bg-[#DC2626] hover:text-white dark:bg-[#1C2130] dark:hover:bg-[#DC2626] dark:hover:text-white text-[#DC2626] dark:text-[#FCA5A5] transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
+              className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#EFE8DA] hover:bg-[#DC2626] hover:text-white dark:bg-[#273248] dark:hover:bg-[#DC2626] dark:hover:text-white text-[#DC2626] dark:text-[#FCA5A5] border border-[#DC2626]/30 dark:border-[#F87171]/50 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626]"
             >
               <Square className="w-3.5 h-3.5 fill-current" />
             </button>
@@ -456,11 +462,11 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
               {formatClockMMSS(remainingSeconds)}
             </span>
 
-            <span className="text-[#A8A29E] dark:text-[#64748B] text-xs" aria-hidden="true">
+            <span className="text-[#57534E] dark:text-[#CBD5E1] text-xs" aria-hidden="true">
               ·
             </span>
 
-            <span className="font-mono-num font-bold text-base sm:text-lg tabular-nums text-[#44403C] dark:text-[#DDD6C8] leading-none">
+            <span className="font-mono-num font-bold text-base sm:text-lg tabular-nums text-[#44403C] dark:text-[#F1ECE2] leading-none">
               {answeredCount}/{questions.length}
             </span>
           </div>
@@ -472,22 +478,24 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
         <div
           role="alertdialog"
           aria-label="Confirmare ieșire"
-          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-3.5 flex items-center justify-center gap-3 shadow-md"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
         >
-          <button
-            type="button"
-            onClick={() => setShowExitConfirm(false)}
-            className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-xs sm:text-sm font-bold transition-colors"
-          >
-            Continui?
-          </button>
-          <button
-            type="button"
-            onClick={handleForfeitAndExit}
-            className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#DC2626]/40 text-[#991B1B] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#F87171]/40 dark:text-[#FCA5A5] text-xs sm:text-sm font-semibold transition-colors"
-          >
-            Renunți
-          </button>
+          <div className="rounded-xl bg-[#FBF8F1] dark:bg-[#1B2336] border border-[#DC2626]/60 dark:border-[#F87171]/70 p-4 flex items-center justify-center gap-3 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setShowExitConfirm(false)}
+              className="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-sm font-bold transition-colors"
+            >
+              Continui?
+            </button>
+            <button
+              type="button"
+              onClick={handleForfeitAndExit}
+              className="px-5 py-2.5 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#DC2626]/50 text-[#991B1B] dark:bg-[#3A171B] dark:hover:bg-[#4C1D24] dark:border-[#F87171]/70 dark:text-[#FECACA] text-sm font-bold transition-colors"
+            >
+              Renunți
+            </button>
+          </div>
         </div>
       )}
 
@@ -495,14 +503,14 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       {examPhase === 'READY' && (
         <section
           aria-label="Test cronometrat"
-          className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/30 dark:bg-[#12151E] dark:border-[#60A5FA]/30 p-4 sm:p-6 space-y-4"
+          className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/30 dark:bg-[#1B2438] dark:border-[#60A5FA]/50 p-4 sm:p-6 space-y-4"
         >
           <div className="space-y-2.5 max-w-2xl mx-auto">
             <p className="text-base font-bold text-center text-[#1D4ED8] dark:text-[#60A5FA] tracking-wide">
               TEST CRONOMETRAT
             </p>
 
-            <div className="rounded-xl bg-[#F3EDE0]/85 border border-[#1C1917]/10 dark:bg-[#0E1119] dark:border-white/10 p-4 space-y-2 text-sm sm:text-base text-[#292524] dark:text-[#DDD6C8]">
+            <div className="rounded-xl bg-[#F3EDE0]/85 border border-[#1C1917]/10 dark:bg-[#161F30] dark:border-white/25 p-4 space-y-2 text-sm sm:text-base text-[#292524] dark:text-[#DDD6C8]">
               <ul className="list-disc pl-5 space-y-1.5 leading-[1.6] text-justify">
                 <li>
                   La fiecare item bifați <strong>1 sau maximum 2 variante corecte</strong>. Rezultatul și justificările se afișează exclusiv după finalizare.
@@ -547,7 +555,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
       {examPhase === 'RUNNING' && (
         <div className="space-y-4">
 
-          <div className="rounded-xl bg-[#FBF8F1] border border-[#1C1917]/12 dark:bg-[#12151E] dark:border-white/10 px-4 py-3 text-sm sm:text-base text-[#44403C] dark:text-[#CFC8BA]">
+          <div className="rounded-xl bg-[#FBF8F1] border border-[#1C1917]/12 dark:bg-[#1B2438] dark:border-white/25 px-4 py-3 text-sm sm:text-base text-[#44403C] dark:text-[#E5E0D5]">
             <p className="leading-[1.65] text-justify">
               Bifați <strong className="text-[#1C1917] dark:text-[#F6F1E7]">1 sau maximum 2 variante corecte</strong> la fiecare dintre cei 18 itemi ({timing.totalWords} cuvinte · {timing.totalMinutes} min. alocate).
             </p>
@@ -557,9 +565,9 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
             {questions.map((q, qIdx) => (
               <section
                 key={q.id}
-                className="rounded-xl bg-[#FBF8F1] border border-[#1C1917]/12 dark:bg-[#13161E] dark:border-white/10 p-4 sm:p-5 space-y-3 min-w-0"
+                className="rounded-xl bg-[#FBF8F1] border border-[#1C1917]/12 dark:bg-[#1B2438] dark:border-white/25 p-4 sm:p-5 space-y-3 min-w-0"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#57534E] dark:text-[#9CA3B0]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#57534E] dark:text-[#D5DBE5]">
                   <span className="font-mono-num text-[#1D4ED8] dark:text-[#60A5FA]">
                     Item {qIdx + 1} / {questions.length}
                   </span>
@@ -578,7 +586,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                         className={`flex items-start gap-2.5 rounded-lg px-3.5 py-2.5 border cursor-pointer transition-colors ${
                           selected
                             ? 'bg-[#1D4ED8]/10 border-[#1D4ED8]/65 text-[#1C1917] dark:bg-[#60A5FA]/14 dark:border-[#60A5FA]/65 dark:text-[#F6F1E7]'
-                            : 'bg-[#F3EDE0]/70 border-[#1C1917]/10 text-[#292524] hover:bg-[#EFE8DA] dark:bg-[#0F1219] dark:border-white/8 dark:text-[#D6CFC2] dark:hover:bg-[#171B26]'
+                            : 'bg-[#F3EDE0]/70 border-[#1C1917]/10 text-[#292524] hover:bg-[#EFE8DA] dark:bg-[#161F30] dark:border-white/24 dark:text-[#EAE5DA] dark:hover:bg-[#171B26]'
                         }`}
                       >
                         <input
@@ -602,8 +610,8 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
           </div>
 
           {/* Finish CTA */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#11141C] dark:border-[#60A5FA]/25 p-4 sm:p-5">
-            <p className="text-base leading-[1.7] text-justify text-[#44403C] dark:text-[#A9B0BE]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#182235] dark:border-[#60A5FA]/48 p-4 sm:p-5">
+            <p className="text-base leading-[1.7] text-justify text-[#44403C] dark:text-[#D8DEE8]">
               Itemi completați:{' '}
               <span className="font-mono-num text-base sm:text-lg text-[#1C1917] dark:text-[#F6F1E7] font-bold">
                 {answeredCount} / {questions.length}
@@ -627,7 +635,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
           <section
             aria-label="Bilanț și rezultat final"
-            className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/40 dark:bg-[#13161E] dark:border-[#60A5FA]/40 p-6 sm:p-8 space-y-6"
+            className="rounded-xl bg-[#FBF8F1] border border-[#1D4ED8]/40 dark:bg-[#1B2438] dark:border-[#60A5FA]/40 p-6 sm:p-8 space-y-6"
           >
             <div className="text-center md:text-left">
               <p className="text-sm font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
@@ -637,44 +645,44 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 <span className="font-mono-num text-base sm:text-lg font-bold text-[#1C1917] dark:text-[#F6F1E7]">
                   {results.totalPoints.toFixed(2).replace(/\.00$/, '')}
                 </span>
-                <span className="font-mono-num text-base sm:text-lg font-semibold text-[#57534E] dark:text-[#9CA3B0]">
+                <span className="font-mono-num text-base sm:text-lg font-semibold text-[#57534E] dark:text-[#D5DBE5]">
                   / {results.maxPoints} p ({results.percentage}%)
                 </span>
                 <span className="font-mono-num text-base sm:text-lg font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
                   Notă: {results.grade.toFixed(2).replace('.', ',')}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3B0] mt-2 font-mono-num">
+              <p className="text-xs sm:text-sm text-[#57534E] dark:text-[#D5DBE5] mt-2 font-mono-num">
                 Timp utilizat: {formatMinutesSecondsLabel(elapsedSecondsOnFinish)} din {timing.totalMinutes} min. ({timing.totalWords} cuvinte) · 1 p din oficiu inclus în notă
               </p>
             </div>
 
             {/* Breakdown in 3 separate cards (sum of the 3 Y values = 18) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#1C1917]/10 dark:border-white/10">
-              <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#0E1118] dark:border-white/8 p-4 text-center">
-                <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-[#1C1917]/10 dark:border-white/25">
+              <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#161F30] dark:border-white/24 p-4 text-center">
+                <span className="text-sm font-semibold text-[#57534E] dark:text-[#D5DBE5] block">
                   Item de 5p
                 </span>
                 <span className="font-mono-num text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-400 mt-1 block">
                   {results.fullCorrectCount}/{results.fullCorrectCount}
                 </span>
               </div>
-              <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#0E1118] dark:border-white/8 p-4 text-center">
-                <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
+              <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#161F30] dark:border-white/24 p-4 text-center">
+                <span className="text-sm font-semibold text-[#57534E] dark:text-[#D5DBE5] block">
                   Item de 2,5p
                 </span>
                 <span className="font-mono-num text-base sm:text-lg font-bold text-[#1D4ED8] dark:text-[#60A5FA] mt-1 block">
                   {results.partialCount}/{results.partialCount}
                 </span>
               </div>
-              <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#0E1118] dark:border-white/8 p-4 text-center">
-                <span className="text-sm font-semibold text-[#57534E] dark:text-[#9CA3B0] block">
+              <div className="rounded-lg bg-[#F3EDE0] border border-[#1C1917]/8 dark:bg-[#161F30] dark:border-white/24 p-4 text-center">
+                <span className="text-sm font-semibold text-[#57534E] dark:text-[#D5DBE5] block">
                   Itemi incorecți
                 </span>
                 <span className="font-mono-num text-base sm:text-lg font-bold text-rose-700 dark:text-rose-400 mt-1 block">
                   {results.wrongCount}/{results.wrongCount}
                 </span>
-                <span className="font-mono-num text-xs sm:text-sm text-[#57534E] dark:text-[#9CA3B0] mt-0.5 block">
+                <span className="font-mono-num text-xs sm:text-sm text-[#57534E] dark:text-[#D5DBE5] mt-0.5 block">
                   {results.wrongAttemptedCount} greșiți · {results.unansweredCount} nefăcuți
                 </span>
               </div>
@@ -683,7 +691,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
 
           {/* Post-Score Detailed Feedback — always visible automatically on stop/finish/timeout */}
           <section aria-label="Feedback" className="space-y-2.5">
-            <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1.5 border-b border-[#1C1917]/12 dark:border-white/10">
+            <h3 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1.5 border-b border-[#1C1917]/12 dark:border-white/25">
               Feedback
             </h3>
 
@@ -694,10 +702,10 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                 return (
                   <article
                     key={q.id}
-                    className="rounded-xl bg-[#FBF8F1] border border-[#1C1917]/12 dark:bg-[#12151E] dark:border-white/10 p-4 sm:p-5 space-y-3"
+                    className="rounded-xl bg-[#FBF8F1] border border-[#1C1917]/12 dark:bg-[#1B2438] dark:border-white/25 p-4 sm:p-5 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#57534E] dark:text-[#9CA3B0]">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#57534E] dark:text-[#D5DBE5]">
                         <span className="font-mono-num text-[#1D4ED8] dark:text-[#60A5FA]">
                           Item {qIdx + 1}
                         </span>
@@ -741,7 +749,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                         const isCorrect = opt.isCorrect;
 
                         let rowClass =
-                          'bg-[#F3EDE0]/60 border-[#1C1917]/8 text-[#57534E] dark:bg-[#0D1017] dark:border-white/6 dark:text-[#9CA3B0]';
+                          'bg-[#F3EDE0]/60 border-[#1C1917]/8 text-[#57534E] dark:bg-[#151D2D] dark:border-white/22 dark:text-[#D5DBE5]';
                         let tag = '';
 
                         if (isCorrect && isSelected) {
@@ -775,7 +783,7 @@ export const QuizEngine: React.FC<QuizEngineProps> = ({
                       })}
                     </div>
 
-                    <div className="rounded-lg bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#0C0E14] dark:border-[#60A5FA]/20 p-4 space-y-1.5 text-base">
+                    <div className="rounded-lg bg-[#F3EDE0] border border-[#1D4ED8]/25 dark:bg-[#141C2B] dark:border-[#60A5FA]/45 p-4 space-y-1.5 text-base">
                       <p className="leading-[1.7] text-justify text-[#292524] dark:text-[#DDD6C8] break-words">
                         <span className="font-semibold text-[#1D4ED8] dark:text-[#93C5FD]">
                           Justificare:{' '}

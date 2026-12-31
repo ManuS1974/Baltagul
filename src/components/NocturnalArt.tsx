@@ -490,7 +490,7 @@ const FlockBand: React.FC = () => (
 export const PastoralFlockFooter: React.FC = () => (
   <footer
     aria-hidden="true"
-    className="relative z-10 w-full mt-8 sm:mt-10 h-32 sm:h-36 overflow-hidden pointer-events-none select-none border-t border-[#1C1917]/10 dark:border-white/10"
+    className="relative z-10 w-full mt-8 sm:mt-10 h-32 sm:h-36 overflow-hidden pointer-events-none select-none border-t border-[#1C1917]/10 dark:border-white/25"
   >
     {/* Mountains, fir trees & green meadow / pasture exclusively in footer */}
     <svg

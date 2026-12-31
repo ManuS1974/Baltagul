@@ -516,12 +516,12 @@ const BaltagDodgeGame: React.FC<{
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/10">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/25">
         <div className="space-y-1.5 max-w-2xl">
-          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
             Ferește-ți căciula de baltag!
           </h2>
-          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
+          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#E5E0D5] text-justify">
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
               Ferește ciobanul din calea baltagului flotant glisând direct cu cursorul sau cu degetul pus pe el; mișcarea se oprește imediat ce ridici mâna. Dacă baltagul îl lovește, ciobanul își pierde capul cu tot cu căciulă și pierde 1 viață din 5!
@@ -540,14 +540,14 @@ const BaltagDodgeGame: React.FC<{
           <span className="text-[#B91C1C] dark:text-[#FCA5A5]">
             Vieți: {hud.lives}/{MAX_DODGE_LIVES}
           </span>
-          <span className="text-[#57534E] dark:text-[#A9B0BE]">
+          <span className="text-[#57534E] dark:text-[#D8DEE8]">
             Record: {bestScore !== null ? `${bestScore} p` : '—'}
           </span>
         </div>
       </div>
 
       {phase === 'TITLE_MENU' && (
-        <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#0F131C]/90 border border-[#1C1917]/12 dark:border-white/10 p-6 sm:p-8 text-center space-y-5">
+        <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#172033]/90 border border-[#1C1917]/12 dark:border-white/25 p-6 sm:p-8 text-center space-y-5">
           <GameCardIllustration id="baltag" />
           <p className="text-base font-medium text-[#292524] dark:text-[#DDD6C8] max-w-lg mx-auto">
             Ai <strong>5 vieți</strong>. Ține-ți căciula pe cap cât mai mult timp în fața baltagului zburător!
@@ -592,14 +592,14 @@ const BaltagDodgeGame: React.FC<{
             <button
               type="button"
               onClick={() => finishRound(stateRef.current.score)}
-              className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#44403C] dark:bg-[#171B26] dark:hover:bg-[#1E2332] dark:border-white/12 dark:text-[#DDD6C8] transition-colors"
+              className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#44403C] dark:bg-[#24304A] dark:hover:bg-[#2C3A57] dark:border-white/28 dark:text-[#DDD6C8] transition-colors"
             >
               Oprește runda
             </button>
           </div>
 
           {/* Interactive SVG Arena */}
-          <div className="rounded-xl overflow-hidden border border-[#1D4ED8]/35 dark:border-[#60A5FA]/30 bg-gradient-to-b from-[#E7EEF7] via-[#F4EFE3] to-[#C8DEC4] dark:from-[#0C1222] dark:via-[#121A2E] dark:to-[#183324] shadow-inner select-none">
+          <div className="rounded-xl overflow-hidden border border-[#1D4ED8]/35 dark:border-[#60A5FA]/50 bg-gradient-to-b from-[#E7EEF7] via-[#F4EFE3] to-[#C8DEC4] dark:from-[#0C1222] dark:via-[#121A2E] dark:to-[#183324] shadow-inner select-none">
             <svg
               ref={svgRef}
               viewBox={`0 0 ${DODGE_WIDTH} ${DODGE_HEIGHT}`}
@@ -753,9 +753,9 @@ const BaltagDodgeGame: React.FC<{
       )}
 
       {phase === 'ROUND_SUMMARY' && (
-        <div className="rounded-xl bg-[#F3EDE0]/90 dark:bg-[#0F131C]/90 border border-[#1D4ED8]/35 dark:border-[#60A5FA]/35 p-6 sm:p-8 text-center space-y-4">
+        <div className="rounded-xl bg-[#F3EDE0]/90 dark:bg-[#172033]/90 border border-[#1D4ED8]/35 dark:border-[#60A5FA]/55 p-6 sm:p-8 text-center space-y-4">
           <Sparkles className="w-8 h-8 text-[#1D4ED8] dark:text-[#60A5FA] mx-auto" />
-          <h3 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+          <h3 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
             Căciula a căzut, dar ciobanul nu se lasă!
           </h3>
           <p className="text-base leading-[1.7] text-[#292524] dark:text-[#DDD6C8]">
@@ -998,12 +998,12 @@ const HerdCollectorGame: React.FC<{
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/10">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/25">
         <div className="space-y-1.5 max-w-2xl">
-          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
             Strânge turma pe plai
           </h2>
-          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
+          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#E5E0D5] text-justify">
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
               Apasă rapid pe oile și mieii care apar pe pășunea din Tarcău timp de 60 de secunde, evitând lupii. Ai 3 vieți.
@@ -1020,22 +1020,22 @@ const HerdCollectorGame: React.FC<{
           <span className="text-[#1D4ED8] dark:text-[#93C5FD]">Scor: {score}</span>
           <span className="text-[#44403C] dark:text-[#DDD6C8]">Timp: {timeLeft}s</span>
           <span className="text-[#2D6A4F] dark:text-[#6EE7B7]">Vieți: {lives}/3</span>
-          <span className="text-[#57534E] dark:text-[#A9B0BE]">
+          <span className="text-[#57534E] dark:text-[#D8DEE8]">
             Record: {bestScore !== null ? `${bestScore} p` : '—'}
           </span>
         </div>
       </div>
 
       {phase === 'TITLE_MENU' && (
-        <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#0F131C]/90 border border-[#1C1917]/12 dark:border-white/10 p-6 sm:p-8 text-center space-y-5">
+        <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#172033]/90 border border-[#1C1917]/12 dark:border-white/25 p-6 sm:p-8 text-center space-y-5">
           <div className="flex justify-center items-center gap-6">
             <div className="text-center">
               <MeadowEntitySvg kind="white-sheep" />
-              <p className="text-xs font-semibold text-[#44403C] dark:text-[#CFC8BA] mt-1">+10 p</p>
+              <p className="text-xs font-semibold text-[#44403C] dark:text-[#E5E0D5] mt-1">+10 p</p>
             </div>
             <div className="text-center">
               <MeadowEntitySvg kind="black-sheep" />
-              <p className="text-xs font-semibold text-[#44403C] dark:text-[#CFC8BA] mt-1">+20 p</p>
+              <p className="text-xs font-semibold text-[#44403C] dark:text-[#E5E0D5] mt-1">+20 p</p>
             </div>
             <div className="text-center">
               <MeadowEntitySvg kind="lamb" />
@@ -1066,7 +1066,7 @@ const HerdCollectorGame: React.FC<{
             <button
               type="button"
               onClick={() => finishRound(scoreRef.current)}
-              className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#44403C] dark:bg-[#171B26] dark:hover:bg-[#1E2332] dark:border-white/12 dark:text-[#DDD6C8] transition-colors"
+              className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#44403C] dark:bg-[#24304A] dark:hover:bg-[#2C3A57] dark:border-white/28 dark:text-[#DDD6C8] transition-colors"
             >
               Oprește runda
             </button>
@@ -1096,7 +1096,7 @@ const HerdCollectorGame: React.FC<{
                 {slot.kind !== 'empty' ? (
                   <MeadowEntitySvg kind={slot.kind} />
                 ) : (
-                  <span className="text-xs text-[#2D6A4F]/55 dark:text-[#6EE7B7]/35 select-none">
+                  <span className="text-xs text-[#2D6A4F]/55 dark:text-[#6EE7B7]/75 select-none">
                     ···
                   </span>
                 )}
@@ -1107,9 +1107,9 @@ const HerdCollectorGame: React.FC<{
       )}
 
       {phase === 'ROUND_SUMMARY' && (
-        <div className="rounded-xl bg-[#F3EDE0]/90 dark:bg-[#0F131C]/90 border border-[#1D4ED8]/35 dark:border-[#60A5FA]/35 p-6 sm:p-8 text-center space-y-4">
+        <div className="rounded-xl bg-[#F3EDE0]/90 dark:bg-[#172033]/90 border border-[#1D4ED8]/35 dark:border-[#60A5FA]/55 p-6 sm:p-8 text-center space-y-4">
           <Sparkles className="w-8 h-8 text-[#1D4ED8] dark:text-[#60A5FA] mx-auto" />
-          <h3 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+          <h3 className="text-base font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
             Runda s-a încheiat!
           </h3>
           <p className="text-base leading-[1.7] text-[#292524] dark:text-[#DDD6C8]">
@@ -1348,12 +1348,12 @@ const BaltagPairsGame: React.FC<{
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/10">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/25">
         <div className="space-y-1.5 max-w-2xl">
-          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
             Perechi din Baltagul
           </h2>
-          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
+          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#E5E0D5] text-justify">
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
               Ai 12 cartonașe ascunse (6 perechi de motive din roman). Întoarce câte două pe rând până le descoperi pe toate.
@@ -1377,7 +1377,7 @@ const BaltagPairsGame: React.FC<{
           <button
             type="button"
             onClick={resetGame}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-xs font-semibold text-[#1C1917] dark:bg-[#171B26] dark:hover:bg-[#1E2332] dark:border-white/12 dark:text-[#F6F1E7] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFE8DA] hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-xs font-semibold text-[#1C1917] dark:bg-[#24304A] dark:hover:bg-[#2C3A57] dark:border-white/28 dark:text-[#F6F1E7] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Amestecă</span>
@@ -1392,7 +1392,7 @@ const BaltagPairsGame: React.FC<{
             ? 'bg-[#DCFCE7]/70 border-[#16A34A]/40 text-[#14532D] dark:bg-[#132C1E]/85 dark:border-[#34D399]/40 dark:text-[#A7F3D0]'
             : pairFeedback.tone === 'mismatch'
               ? 'bg-[#FEE2E2]/85 border-[#DC2626]/50 text-[#991B1B] dark:bg-[#3A171B]/85 dark:border-[#F87171]/45 dark:text-[#FCA5A5]'
-              : 'bg-[#F3EDE0] border-[#1C1917]/10 text-[#292524] dark:bg-[#0F131C] dark:border-white/10 dark:text-[#DDD6C8]'
+              : 'bg-[#F3EDE0] border-[#1C1917]/10 text-[#292524] dark:bg-[#172033] dark:border-white/25 dark:text-[#DDD6C8]'
         }`}
       >
         {pairFeedback.text}
@@ -1417,7 +1417,7 @@ const BaltagPairsGame: React.FC<{
                     ? 'bg-[#FEE2E2] border-[#DC2626] dark:bg-[#3A171B] dark:border-[#F87171] shadow-sm'
                     : isRevealed
                       ? 'bg-white border-[#1D4ED8]/70 dark:bg-[#1B2030] dark:border-[#60A5FA]/70 shadow-sm'
-                      : 'bg-[#EFE8DA]/90 hover:bg-[#E7DEC9] border-[#1C1917]/15 dark:bg-[#151924] dark:hover:bg-[#1C2130] dark:border-[#60A5FA]/25 cursor-pointer'
+                      : 'bg-[#EFE8DA]/90 hover:bg-[#E7DEC9] border-[#1C1917]/15 dark:bg-[#151924] dark:hover:bg-[#1C2130] dark:border-[#60A5FA]/48 cursor-pointer'
               }`}
             >
               {isRevealed ? (
@@ -1432,7 +1432,7 @@ const BaltagPairsGame: React.FC<{
                   <span className="block text-xl font-display italic text-[#1D4ED8] dark:text-[#60A5FA]">
                     ?
                   </span>
-                  <span className="block text-xs font-medium text-[#57534E] dark:text-[#9CA3B0]">
+                  <span className="block text-xs font-medium text-[#57534E] dark:text-[#D5DBE5]">
                     Întoarce
                   </span>
                 </div>
@@ -1559,12 +1559,12 @@ const SecretWordGame: React.FC<{
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/10">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-[#1C1917]/10 dark:border-white/25">
         <div className="space-y-1.5 max-w-2xl">
-          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/8">
+          <h2 className="heading-section font-bold text-center text-[#1C1917] dark:text-[#F6F1E7] pb-1 border-b border-[#1C1917]/10 dark:border-white/24">
             Cuvântul tainic
           </h2>
-          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#CFC8BA] text-justify">
+          <div className="text-sm sm:text-base leading-[1.65] text-[#44403C] dark:text-[#E5E0D5] text-justify">
             <p className="indent-7">
               <strong className="text-[#1C1917] dark:text-[#F6F1E7]">Instrucțiuni:</strong>{' '}
               Citește indiciul din „Baltagul” și alege literele potrivite înainte să se stingă cele 6 stele de pe cerul nopții.
@@ -1591,7 +1591,7 @@ const SecretWordGame: React.FC<{
         </div>
       </div>
 
-      <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#0F131C]/90 border border-[#1C1917]/12 dark:border-white/10 p-5 sm:p-6 space-y-5">
+      <div className="rounded-xl bg-[#F3EDE0]/85 dark:bg-[#172033]/90 border border-[#1C1917]/12 dark:border-white/25 p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-center gap-2" aria-label={`Stele rămase: ${MAX_WORD_MISTAKES - mistakes}`}>
           {Array.from({ length: MAX_WORD_MISTAKES }).map((_, idx) => {
             const active = idx < MAX_WORD_MISTAKES - mistakes;
@@ -1601,7 +1601,7 @@ const SecretWordGame: React.FC<{
                 className={`text-xl transition-opacity ${
                   active
                     ? 'text-[#1D4ED8] dark:text-[#93C5FD] opacity-100'
-                    : 'text-[#A8A29E] dark:text-[#475569] opacity-30'
+                    : 'text-[#A8A29E] dark:text-[#94A3B8] opacity-30'
                 }`}
                 aria-hidden="true"
               >
@@ -1626,7 +1626,7 @@ const SecretWordGame: React.FC<{
                     ? isLost && !guessedLetters.includes(ch)
                       ? 'bg-[#FEE2E2]/80 border-[#DC2626] text-[#991B1B] dark:bg-[#3B171B] dark:border-[#F87171] dark:text-[#FCA5A5]'
                       : 'bg-white border-[#1D4ED8] text-[#1C1917] dark:bg-[#1B2030] dark:border-[#60A5FA] dark:text-[#F6F1E7]'
-                    : 'bg-[#FBF8F1]/60 border-[#1C1917]/30 text-transparent dark:bg-[#161A24] dark:border-white/25'
+                    : 'bg-[#FBF8F1]/60 border-[#1C1917]/30 text-transparent dark:bg-[#222D45] dark:border-white/25'
                 }`}
               >
                 {visible ? ch : '_'}
@@ -1673,8 +1673,8 @@ const SecretWordGame: React.FC<{
                     hit
                       ? 'bg-[#DCFCE7] border-[#16A34A] text-[#14532D] dark:bg-[#132C1E] dark:border-[#34D399] dark:text-[#A7F3D0]'
                       : miss
-                        ? 'bg-[#FEE2E2]/70 border-[#DC2626]/40 text-[#991B1B]/60 dark:bg-[#2E161A] dark:border-[#F87171]/35 dark:text-[#FCA5A5]/50'
-                        : 'bg-[#FBF8F1] hover:bg-white border-[#1C1917]/15 text-[#1C1917] dark:bg-[#181C27] dark:hover:bg-[#212736] dark:border-white/15 dark:text-[#F6F1E7]'
+                        ? 'bg-[#FEE2E2]/70 border-[#DC2626]/40 text-[#991B1B]/60 dark:bg-[#2E161A] dark:border-[#F87171]/35 dark:text-[#FCA5A5]/80'
+                        : 'bg-[#FBF8F1] hover:bg-white border-[#1C1917]/15 text-[#1C1917] dark:bg-[#181C27] dark:hover:bg-[#212736] dark:border-white/32 dark:text-[#F6F1E7]'
                   }`}
                 >
                   {letter}
@@ -1718,7 +1718,16 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
   showExitWarning,
   onRequestExitWarning,
 }) => {
-  const [soundOn, setSoundOn] = useState<boolean>(true);
+  const [soundOn] = useState<boolean>(true);
+  const activeGameRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!activeGame) return;
+    const timer = window.setTimeout(() => {
+      activeGameRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }, 30);
+    return () => window.clearTimeout(timer);
+  }, [activeGame]);
 
   const handleConfirmLeaveGame = () => {
     onRequestExitWarning(false);
@@ -1740,22 +1749,24 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         <div
           role="alertdialog"
           aria-label="Confirmare ieșire"
-          className="rounded-xl bg-[#FEF2F2] dark:bg-[#2F1519] border border-[#DC2626]/55 dark:border-[#F87171]/50 p-3.5 flex items-center justify-center gap-3 shadow-md"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
         >
-          <button
-            type="button"
-            onClick={() => onRequestExitWarning(false)}
-            className="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-xs sm:text-sm font-bold transition-colors"
-          >
-            Continui?
-          </button>
-          <button
-            type="button"
-            onClick={handleConfirmLeaveGame}
-            className="px-4 py-2 rounded-lg bg-white/90 hover:bg-white border border-[#DC2626]/40 text-[#991B1B] dark:bg-[#181B24] dark:hover:bg-[#232734] dark:border-[#F87171]/40 dark:text-[#FCA5A5] text-xs sm:text-sm font-semibold transition-colors"
-          >
-            Renunți
-          </button>
+          <div className="rounded-xl bg-[#FBF8F1] dark:bg-[#1B2336] border border-[#DC2626]/60 dark:border-[#F87171]/70 p-4 flex items-center justify-center gap-3 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => onRequestExitWarning(false)}
+              className="px-5 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-[#FBF8F1] dark:bg-[#60A5FA] dark:hover:bg-[#93C5FD] dark:text-[#0B0D12] text-sm font-bold transition-colors"
+            >
+              Continui?
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmLeaveGame}
+              className="px-5 py-2.5 rounded-lg bg-white hover:bg-[#FEF2F2] border border-[#DC2626]/50 text-[#991B1B] dark:bg-[#3A171B] dark:hover:bg-[#4C1D24] dark:border-[#F87171]/70 dark:text-[#FECACA] text-sm font-bold transition-colors"
+            >
+              Renunți
+            </button>
+          </div>
         </div>
       )}
 
@@ -1767,7 +1778,7 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
               key={tab.id}
               type="button"
               onClick={() => handlePickGame(tab.id)}
-              className="group w-full rounded-xl border p-4 flex flex-col items-center justify-center gap-2.5 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/18 dark:hover:border-[#60A5FA]/55"
+              className="group w-full rounded-xl border p-4 flex flex-col items-center justify-center gap-2.5 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#1B2336]/95 dark:hover:bg-[#24304A] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/80"
             >
               <GameCardIllustration id={tab.id} />
               <span className="text-sm sm:text-base font-bold leading-snug break-words transition-colors text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD]">
@@ -1778,9 +1789,12 @@ export const GamesSection: React.FC<GamesSectionProps> = ({
         })}
       </section>
 
-      {/* Active Game Stage */}
+      {/* Active Game Stage — jumps directly to title & instructions without manual scrolling */}
       {activeGame && (
-        <section className="rounded-xl bg-[#FBF8F1]/95 dark:bg-[#13161E]/90 border border-[#1C1917]/12 dark:border-white/10 p-5 sm:p-7">
+        <section
+          ref={activeGameRef}
+          className="scroll-mt-16 rounded-xl bg-[#FBF8F1]/95 dark:bg-[#1B2336]/95 border border-[#1C1917]/12 dark:border-white/25 p-5 sm:p-7"
+        >
           {activeGame === 'baltag' && (
             <BaltagDodgeGame soundOn={soundOn} onRunningChange={onGameRunningChange} />
           )}

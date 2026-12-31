@@ -75,7 +75,7 @@ export const DictionarySection: React.FC<DictionarySectionProps> = ({
               className={`rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-3 min-w-0 shadow-sm border transition-all duration-300 ${
                 isHighlighted
                   ? 'bg-[#FEF2F2]/75 dark:bg-[#2A1815]/70 border-[#9A3412]/70 dark:border-[#F09A84]/70 ring-2 ring-[#9A3412] dark:ring-[#F09A84]'
-                  : 'bg-[#FBF8F1] border-[#1C1917]/12 dark:bg-[#13161E] dark:border-white/10'
+                  : 'bg-[#FBF8F1] border-[#1C1917]/12 dark:bg-[#1B2438] dark:border-white/25'
               }`}
             >
               <div className="space-y-2 min-w-0">

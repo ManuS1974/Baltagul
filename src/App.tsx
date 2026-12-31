@@ -365,8 +365,12 @@ export default function App() {
         // Ignore SecurityError in sandboxed Google Sites embeds (about:srcdoc)
       }
 
-      if (!nextDictTerm) {
+      if (section === 'home') {
         window.scrollTo({ top: 0, behavior: 'auto' });
+      } else if (!nextDictTerm) {
+        window.setTimeout(() => {
+          mainRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }, 30);
       }
     },
     []
@@ -394,7 +398,6 @@ export default function App() {
     }
     if (route.section === 'jocuri' && isGameRunning) {
       setShowGameExitWarning(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     forceGoHome();
@@ -475,14 +478,14 @@ export default function App() {
         />
       ) : otherTabExamLocked ? (
         <div className="relative z-10 flex-1 flex items-center justify-center px-4 py-12">
-          <div className="max-w-lg w-full rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#13161E]/95 border border-[#1D4ED8]/35 dark:border-[#60A5FA]/35 p-6 sm:p-8 text-center space-y-4 shadow-lg">
-            <div className="w-12 h-12 rounded-full bg-[#EFF6FF] dark:bg-[#172033] border border-[#1D4ED8]/30 dark:border-[#60A5FA]/30 flex items-center justify-center mx-auto">
+          <div className="max-w-lg w-full rounded-2xl bg-[#FBF8F1]/95 dark:bg-[#1B2438]/95 border border-[#1D4ED8]/35 dark:border-[#60A5FA]/55 p-6 sm:p-8 text-center space-y-4 shadow-lg">
+            <div className="w-12 h-12 rounded-full bg-[#EFF6FF] dark:bg-[#172033] border border-[#1D4ED8]/30 dark:border-[#60A5FA]/50 flex items-center justify-center mx-auto">
               <Lock className="w-6 h-6 text-[#1D4ED8] dark:text-[#60A5FA]" />
             </div>
             <h1 className="font-display italic text-2xl sm:text-3xl font-bold text-[#1C1917] dark:text-[#F6F1E7]">
               Mod examen activ în altă fereastră
             </h1>
-            <p className="text-sm sm:text-base text-[#44403C] dark:text-[#CFC8BA] leading-[1.65]">
+            <p className="text-sm sm:text-base text-[#44403C] dark:text-[#E5E0D5] leading-[1.65]">
               Aveți un test grilă cronometrat în desfășurare într-un alt tab al acestui browser. Accesul la lecții și informații este blocat până la finalizarea testului.
             </p>
             <button
@@ -505,7 +508,7 @@ export default function App() {
       ) : (
         <div className="relative z-10 flex-1 flex flex-col">
           {/* Compact Top Utility Strip: Baltagul + small Dicționar (left, when main nav buttons are active) + optional Joacă banner (center) + Monitor + Sun/Moon + Search (far right) */}
-          <header className="sticky top-0 z-30 bg-[#F8F4EC]/94 dark:bg-[#0B0D12]/92 backdrop-blur-md border-b border-[#1C1917]/12 dark:border-white/10 transition-colors">
+          <header className="sticky top-0 z-30 bg-[#F8F4EC]/94 dark:bg-[#0B0D12]/92 backdrop-blur-md border-b border-[#1C1917]/12 dark:border-white/25 transition-colors">
             <div
               className={`${containerWidthClass} mx-auto px-3 sm:px-8 min-h-[3.5rem] py-2 grid items-center gap-2 sm:gap-3 ${
                 route.section === 'jocuri'
@@ -537,7 +540,7 @@ export default function App() {
                       className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                         route.section === 'dictionar'
                           ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
-                          : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/15 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/25 dark:hover:border-[#60A5FA]/60 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
+                          : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/15 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/48 dark:hover:border-[#60A5FA]/60 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
                       }`}
                     >
                       <BookOpen
@@ -571,7 +574,7 @@ export default function App() {
                   className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                     isLargeView
                       ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12]'
-                      : 'bg-[#EFE8DA] hover:bg-[#E5DEC9] border-[#1C1917]/12 text-[#44403C] dark:bg-[#161A24] dark:hover:bg-[#1E2332] dark:border-white/12 dark:text-[#D6CFC2]'
+                      : 'bg-[#EFE8DA] hover:bg-[#E5DEC9] border-[#1C1917]/12 text-[#44403C] dark:bg-[#222D45] dark:hover:bg-[#2C3A57] dark:border-white/28 dark:text-[#EAE5DA]'
                   }`}
                 >
                   <Monitor className="w-4 h-4 shrink-0" />
@@ -580,7 +583,7 @@ export default function App() {
                 <div
                   role="group"
                   aria-label="Comutare mod luminos sau nocturn"
-                  className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#EFE8DA] border border-[#1C1917]/12 dark:bg-[#161A24] dark:border-white/12"
+                  className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#EFE8DA] border border-[#1C1917]/12 dark:bg-[#222D45] dark:border-white/28"
                 >
                   <button
                     type="button"
@@ -591,7 +594,7 @@ export default function App() {
                     className={`inline-flex items-center justify-center w-7 h-7 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                       theme === 'light'
                         ? 'bg-[#1D4ED8] text-[#FBF8F1]'
-                        : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7]'
+                        : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7]'
                     }`}
                   >
                     <Sun className="w-3.5 h-3.5 shrink-0" />
@@ -605,7 +608,7 @@ export default function App() {
                     className={`inline-flex items-center justify-center w-7 h-7 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                       theme === 'dark'
                         ? 'bg-[#60A5FA] text-[#0B0D12]'
-                        : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7]'
+                        : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7]'
                     }`}
                   >
                     <Moon className="w-3.5 h-3.5 shrink-0" />
@@ -638,7 +641,7 @@ export default function App() {
                     className={`group w-full rounded-md px-2.5 py-1.5 text-xs sm:text-sm font-bold text-center flex items-center justify-center gap-1.5 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                       route.section === 'jocuri'
                         ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
-                        : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
+                        : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
                     }`}
                   >
                     <span className="text-sm text-[#1D4ED8] dark:text-[#60A5FA]" aria-hidden="true">
@@ -653,7 +656,7 @@ export default function App() {
                     className={`group w-full rounded-md px-2.5 py-1.5 text-xs sm:text-sm font-bold text-center flex items-center justify-center border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                       route.section === 'teste-grila'
                         ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
-                        : 'bg-[#EFF6FF] hover:bg-[#DBEAFE] border-[#1D4ED8]/35 hover:border-[#1D4ED8]/75 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#161A24] dark:hover:bg-[#1D2230] dark:border-[#60A5FA]/35 dark:hover:border-[#60A5FA]/75 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
+                        : 'bg-[#EFF6FF] hover:bg-[#DBEAFE] border-[#1D4ED8]/35 hover:border-[#1D4ED8]/75 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#222D45] dark:hover:bg-[#2B3A57] dark:border-[#60A5FA]/55 dark:hover:border-[#60A5FA]/75 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
                     }`}
                   >
                     <span>Teste</span>
@@ -673,7 +676,7 @@ export default function App() {
                           className={`w-full rounded-md px-2.5 py-1.5 text-xs sm:text-sm font-bold text-center flex items-center justify-center border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                             active
                               ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
-                              : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
+                              : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
                           }`}
                         >
                           {item.label}
@@ -693,7 +696,7 @@ export default function App() {
                           className={`w-full rounded-md px-2.5 py-1.5 text-xs sm:text-sm font-bold text-center flex items-center justify-center border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                             active
                               ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
-                              : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
+                              : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
                           }`}
                         >
                           {item.label}
@@ -712,7 +715,7 @@ export default function App() {
                       className={`w-full rounded-md px-3 py-1.5 text-xs sm:text-sm font-bold text-center flex items-center justify-center border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                         route.section === 'analiza'
                           ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
-                          : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
+                          : 'bg-[#FBF8F1]/95 hover:bg-white border-[#1C1917]/12 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD]'
                       }`}
                     >
                       Analiză
@@ -731,7 +734,7 @@ export default function App() {
                           className={`rounded-md px-2 py-1 text-[11px] sm:text-xs font-semibold border transition-colors text-center leading-tight min-h-[26px] sm:min-h-[28px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                             isActiveSub
                               ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12] shadow-sm'
-                              : 'bg-[#F3EDE0] hover:bg-[#EAE1CE] border-[#1C1917]/15 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#161A24] dark:hover:bg-[#1E2332] dark:border-white/15 dark:text-[#EAE4D7] dark:hover:text-[#93C5FD]'
+                              : 'bg-[#F3EDE0] hover:bg-[#EAE1CE] border-[#1C1917]/15 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#222D45] dark:hover:bg-[#2C3A57] dark:border-white/32 dark:text-[#EAE4D7] dark:hover:text-[#93C5FD]'
                           }`}
                         >
                           {sub.label}
@@ -758,7 +761,7 @@ export default function App() {
                 >
                   de Mihail Sadoveanu
                 </p>
-                <p className="text-xs sm:text-sm font-medium italic text-[#57534E] dark:text-[#B6B0A4] mt-0.5">
+                <p className="text-xs sm:text-sm font-medium italic text-[#57534E] dark:text-[#DCD7CC] mt-0.5">
                   „Stăpâne, stăpâne, / Mai cheamă ș-n câne”
                 </p>
               </div>
@@ -783,7 +786,7 @@ export default function App() {
           >
             <main
               ref={mainRef}
-              className={`flex-1 ${containerWidthClass} w-full mx-auto py-3 sm:py-4 transition-all duration-200 ${
+              className={`flex-1 scroll-mt-16 ${containerWidthClass} w-full mx-auto py-3 sm:py-4 transition-all duration-200 ${
                 showWorkIdentityHeader ? 'px-11 sm:px-14' : 'pl-4 sm:pl-8 pr-11 sm:pr-14'
               }`}
             >
@@ -836,7 +839,7 @@ export default function App() {
             onClick={requestGoHome}
             aria-label="Spre lecții"
             title="Spre lecții"
-            className="inline-flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 rounded-lg bg-[#EFE8DA]/95 hover:bg-[#E5DEC9] text-[#1C1917] dark:bg-[#171B26]/95 dark:hover:bg-[#1E2332] dark:text-[#EAE4D7] border border-[#1D4ED8]/35 dark:border-[#60A5FA]/35 shadow-lg text-xs font-bold transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+            className="inline-flex flex-col items-center justify-center gap-1.5 px-1.5 py-2.5 rounded-lg bg-[#EFE8DA]/95 hover:bg-[#E5DEC9] text-[#1C1917] dark:bg-[#24304A]/95 dark:hover:bg-[#2C3A57] dark:text-[#EAE4D7] border border-[#1D4ED8]/35 dark:border-[#60A5FA]/55 shadow-lg text-xs font-bold transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" strokeWidth={2.75} />
             <span className="[writing-mode:vertical-rl] rotate-180 tracking-wide whitespace-nowrap">
@@ -879,7 +882,7 @@ export default function App() {
       )}
 
       <div className="relative z-10 px-4 pt-3 pb-1 text-center">
-        <p className="text-[11px] sm:text-xs text-[#6B645C] dark:text-[#8E95A5] tracking-wide">
+        <p className="text-[11px] sm:text-xs text-[#6B645C] dark:text-[#CBD5E1] tracking-wide">
           Material educațional cu acces rezervat grupei · Redistribuirea neautorizată este interzisă.
         </p>
       </div>

@@ -291,7 +291,7 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({
         onClick={() => setIsOpen(true)}
         aria-label="Caută în pagină"
         title="Caută"
-        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#EFE8DA]/90 hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#1D4ED8] dark:bg-[#161A24] dark:hover:bg-[#1E2332] dark:border-white/12 dark:text-[#60A5FA] shadow-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#EFE8DA]/90 hover:bg-[#E5DEC9] border border-[#1C1917]/12 text-[#1D4ED8] dark:bg-[#222D45] dark:hover:bg-[#2C3A57] dark:border-white/28 dark:text-[#60A5FA] shadow-sm transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
       >
         <Search className="w-4 h-4 shrink-0" strokeWidth={2.25} />
       </button>
@@ -302,7 +302,7 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({
     <div
       role="search"
       aria-label="Căutare în pagină"
-      className={`flex items-center w-[165px] sm:w-[210px] h-8 rounded-lg bg-[#EFE8DA]/95 dark:bg-[#161A24] border border-[#1D4ED8]/50 dark:border-[#60A5FA]/50 ring-2 ring-[#1D4ED8]/15 dark:ring-[#60A5FA]/15 transition-all px-2 gap-1 shrink-0 ${
+      className={`flex items-center w-[165px] sm:w-[210px] h-8 rounded-lg bg-[#EFE8DA]/95 dark:bg-[#222D45] border border-[#1D4ED8]/50 dark:border-[#60A5FA]/50 ring-2 ring-[#1D4ED8]/15 dark:ring-[#60A5FA]/15 transition-all px-2 gap-1 shrink-0 ${
         expandDirection === 'right' ? 'flex-row-reverse' : 'flex-row'
       }`}
     >
@@ -322,7 +322,7 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({
       {hasQuery && (
         <span
           aria-live="polite"
-          className="text-[11px] font-semibold tabular-nums text-[#6B645C] dark:text-[#A9B0BE] whitespace-nowrap shrink-0 select-none"
+          className="text-[11px] font-semibold tabular-nums text-[#6B645C] dark:text-[#D8DEE8] whitespace-nowrap shrink-0 select-none"
         >
           {totalMatches > 0 ? `${activeIndex + 1}/${totalMatches}` : '0'}
         </span>
@@ -335,7 +335,7 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({
             onClick={() => setActiveHit(activeIndex - 1, true)}
             aria-label="Rezultatul anterior"
             title="Anterior"
-            className="inline-flex items-center justify-center w-5 h-5 rounded text-[#57534E] hover:text-[#1D4ED8] dark:text-[#A9B0BE] dark:hover:text-[#60A5FA] transition-colors"
+            className="inline-flex items-center justify-center w-5 h-5 rounded text-[#57534E] hover:text-[#1D4ED8] dark:text-[#D8DEE8] dark:hover:text-[#60A5FA] transition-colors"
           >
             <ChevronUp className="w-3.5 h-3.5" />
           </button>
@@ -344,7 +344,7 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({
             onClick={() => setActiveHit(activeIndex + 1, true)}
             aria-label="Rezultatul următor"
             title="Următor"
-            className="inline-flex items-center justify-center w-5 h-5 rounded text-[#57534E] hover:text-[#1D4ED8] dark:text-[#A9B0BE] dark:hover:text-[#60A5FA] transition-colors"
+            className="inline-flex items-center justify-center w-5 h-5 rounded text-[#57534E] hover:text-[#1D4ED8] dark:text-[#D8DEE8] dark:hover:text-[#60A5FA] transition-colors"
           >
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
@@ -356,7 +356,7 @@ export const PageSearchBar: React.FC<PageSearchBarProps> = ({
         onClick={handleClearOrClose}
         aria-label="Închide căutarea"
         title="Închide"
-        className="inline-flex items-center justify-center w-5 h-5 rounded text-[#57534E] hover:text-[#1D4ED8] dark:text-[#A9B0BE] dark:hover:text-[#60A5FA] transition-colors shrink-0"
+        className="inline-flex items-center justify-center w-5 h-5 rounded text-[#57534E] hover:text-[#1D4ED8] dark:text-[#D8DEE8] dark:hover:text-[#60A5FA] transition-colors shrink-0"
       >
         <X className="w-3.5 h-3.5" />
       </button>

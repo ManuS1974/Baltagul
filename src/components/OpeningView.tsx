@@ -48,7 +48,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
             className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
               isLargeView
                 ? 'bg-[#1D4ED8] border-[#1D4ED8] text-[#FBF8F1] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0B0D12]'
-                : 'bg-[#EFE8DA]/90 hover:bg-[#E5DEC9] border-[#1C1917]/12 text-[#44403C] dark:bg-[#13161E]/90 dark:hover:bg-[#1E2332] dark:border-[#60A5FA]/25 dark:text-[#D6CFC2]'
+                : 'bg-[#EFE8DA]/90 hover:bg-[#E5DEC9] border-[#1C1917]/12 text-[#44403C] dark:bg-[#1B2438]/90 dark:hover:bg-[#2C3A57] dark:border-[#60A5FA]/48 dark:text-[#EAE5DA]'
             }`}
           >
             <Monitor className="w-4 h-4 shrink-0" />
@@ -57,7 +57,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
           <div
             role="group"
             aria-label="Comutare mod luminos sau nocturn"
-            className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[#EFE8DA]/90 border border-[#1C1917]/12 dark:bg-[#13161E]/90 dark:border-[#60A5FA]/25 shadow-sm"
+            className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[#EFE8DA]/90 border border-[#1C1917]/12 dark:bg-[#1B2438]/90 dark:border-[#60A5FA]/48 shadow-sm"
           >
             <button
               type="button"
@@ -68,7 +68,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
               className={`inline-flex items-center justify-center w-7 h-7 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                 theme === 'light'
                   ? 'bg-[#1D4ED8] text-[#FBF8F1]'
-                  : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7]'
+                  : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7]'
               }`}
             >
               <Sun className="w-3.5 h-3.5 shrink-0" />
@@ -82,7 +82,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
               className={`inline-flex items-center justify-center w-7 h-7 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA] ${
                 theme === 'dark'
                   ? 'bg-[#60A5FA] text-[#0B0D12]'
-                  : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#A9B0BE] dark:hover:text-[#F6F1E7]'
+                  : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#D8DEE8] dark:hover:text-[#F6F1E7]'
               }`}
             >
               <Moon className="w-3.5 h-3.5 shrink-0" />
@@ -99,7 +99,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
             onClick={() => onNavigate('dictionar' as MainSectionId)}
             aria-label="Dicționar"
             title="Dicționar"
-            className="sm:absolute sm:left-0 sm:top-1/2 sm:-translate-y-1/2 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/15 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/25 dark:hover:border-[#60A5FA]/60 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD] shadow-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
+            className="sm:absolute sm:left-0 sm:top-1/2 sm:-translate-y-1/2 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/15 hover:border-[#1D4ED8]/55 text-[#1C1917] hover:text-[#1D4ED8] dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/48 dark:hover:border-[#60A5FA]/60 dark:text-[#F6F1E7] dark:hover:text-[#93C5FD] shadow-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] dark:focus-visible:ring-[#60A5FA]"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
             <span>Dicționar</span>
@@ -125,7 +125,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
           >
             de Mihail Sadoveanu
           </p>
-          <p className="text-xs sm:text-sm font-medium italic text-[#57534E] dark:text-[#B6B0A4] mt-0.5">
+          <p className="text-xs sm:text-sm font-medium italic text-[#57534E] dark:text-[#DCD7CC] mt-0.5">
             „Stăpâne, stăpâne, / Mai cheamă ș-n câne”
           </p>
         </div>
@@ -151,7 +151,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('jocuri')}
-              className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+              className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center gap-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
             >
               <span className="text-sm text-[#1D4ED8] dark:text-[#60A5FA]" aria-hidden="true">
                 ⚔️
@@ -164,7 +164,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('teste-grila')}
-              className="group w-full rounded-md bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#1D4ED8]/35 hover:border-[#1D4ED8]/75 dark:bg-[#161A24] dark:hover:bg-[#1D2230] dark:border-[#60A5FA]/35 dark:hover:border-[#60A5FA]/75 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+              className="group w-full rounded-md bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#1D4ED8]/35 hover:border-[#1D4ED8]/75 dark:bg-[#222D45] dark:hover:bg-[#2B3A57] dark:border-[#60A5FA]/55 dark:hover:border-[#60A5FA]/75 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
             >
               <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
                 Teste
@@ -179,7 +179,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('introducere')}
-                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
               >
                 <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
                   Introducere
@@ -189,7 +189,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('actiune')}
-                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
               >
                 <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
                   Acțiune
@@ -202,7 +202,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('personaje')}
-                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
               >
                 <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
                   Personaje
@@ -212,7 +212,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('opinii-critice')}
-                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 px-2.5 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
               >
                 <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
                   Opinii critice
@@ -227,7 +227,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('analiza', 'realism-teorie')}
-                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#13161E]/90 dark:hover:bg-[#191D28] dark:border-[#60A5FA]/20 dark:hover:border-[#60A5FA]/55 px-3 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+                className="group w-full rounded-md bg-[#FBF8F1]/95 hover:bg-white border border-[#1C1917]/12 hover:border-[#1D4ED8]/55 dark:bg-[#1B2438]/90 dark:hover:bg-[#283552] dark:border-[#60A5FA]/45 dark:hover:border-[#60A5FA]/55 px-3 py-1.5 flex items-center justify-center text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
               >
                 <span className="text-xs sm:text-sm font-bold text-[#1C1917] group-hover:text-[#1D4ED8] dark:text-[#F6F1E7] dark:group-hover:text-[#93C5FD] transition-colors">
                   Analiză
@@ -242,7 +242,7 @@ export const OpeningView: React.FC<OpeningViewProps> = ({
                   key={sub.id}
                   type="button"
                   onClick={() => onNavigate('analiza', sub.id)}
-                  className="rounded-md px-2 py-1 text-[11px] sm:text-xs font-semibold bg-[#F3EDE0] hover:bg-[#EAE1CE] border border-[#1C1917]/15 text-[#1C1917] dark:bg-[#161A24] dark:border-white/15 dark:text-[#EAE4D7] dark:hover:bg-[#1E2332] transition-colors text-center leading-tight min-h-[26px] sm:min-h-[28px] flex items-center justify-center"
+                  className="rounded-md px-2 py-1 text-[11px] sm:text-xs font-semibold bg-[#F3EDE0] hover:bg-[#EAE1CE] border border-[#1C1917]/15 text-[#1C1917] dark:bg-[#222D45] dark:border-white/32 dark:text-[#EAE4D7] dark:hover:bg-[#2C3A57] transition-colors text-center leading-tight min-h-[26px] sm:min-h-[28px] flex items-center justify-center"
                 >
                   {sub.label}
                 </button>
